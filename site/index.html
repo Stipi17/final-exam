@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Síťařský Průvodce Q1-48 &amp; Zápočtový Trenažér</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-alt: #111827;
+    --card: #1e293b;
+    --card-hover: #25334a;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cisco: #38bdf8;
+    --cisco-bg: rgba(56,189,248,0.12);
+    --linux: #4ade80;
+    --linux-bg: rgba(74,222,128,0.12);
+    --win: #fb7185;
+    --win-bg: rgba(251,113,133,0.12);
+    --warn: #fbbf24;
+    --warn-bg: rgba(251,191,36,0.12);
+    --ok: #22c55e;
+    --ok-bg: rgba(34,197,94,0.13);
+    --err: #ef4444;
+    --err-bg: rgba(239,68,68,0.13);
+    --radius: 12px;
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(11,17,32,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1280px; margin: 0 auto; padding: 0.7rem 1.1rem;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem;
+  }
+  .brand { display: flex; align-items: center; gap: 0.7rem; }
+  .brand-logo {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--cisco), var(--linux));
+    color: #0b1120; font-family: var(--font-mono); font-weight: 800; font-size: 0.92rem;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .brand h1 { font-size: 1rem; font-weight: 800; color: #fff; line-height: 1.2; }
+  .brand p { font-size: 0.72rem; color: var(--muted); font-family: var(--font-mono); }
+
+  nav.tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .tab-btn {
+    background: transparent; color: var(--muted); border: 1px solid transparent;
+    padding: 0.48rem 0.8rem; border-radius: 9px; font-size: 0.83rem; font-weight: 600;
+    cursor: pointer; transition: all 0.16s ease; font-family: var(--font-sans);
+  }
+  .tab-btn:hover { background: var(--card); color: #fff; }
+  .tab-btn.active { background: var(--cisco-bg); color: var(--cisco); border-color: rgba(56,189,248,0.42); }
+
+  .legend-bar {
+    background: var(--bg-alt); border-bottom: 1px solid var(--border);
+    padding: 0.34rem 1.1rem; font-size: 0.73rem;
+  }
+  .legend-inner {
+    max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 1.1rem; color: var(--muted); align-items: center;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 0.35rem; }
+
+  /* Layout */
+  main { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 1.35rem 1.1rem 3rem; }
+  .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-head {
+    margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 0.75rem;
+  }
+  .section-head h2 { font-size: 1.45rem; font-weight: 800; color: #fff; }
+  .section-head p { color: var(--muted); font-size: 0.88rem; margin-top: 0.18rem; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.15rem; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; padding: 0.16rem 0.5rem; border-radius: 6px;
+    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em;
+    border: 1px solid transparent; text-transform: uppercase; white-space: nowrap;
+  }
+  .badge-cisco { background: var(--cisco-bg); color: var(--cisco); border-color: rgba(56,189,248,0.38); }
+  .badge-linux { background: var(--linux-bg); color: var(--linux); border-color: rgba(74,222,128,0.38); }
+  .badge-win { background: var(--win-bg); color: var(--win); border-color: rgba(251,113,133,0.38); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(251,191,36,0.38); }
+  .badge-ws { background: var(--warn-bg); color: var(--warn); border-color: rgba(251,191,36,0.38); }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); border-color: rgba(34,197,94,0.38); }
+  .badge-muted { background: var(--bg-alt); color: var(--muted); border-color: var(--border); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.38rem;
+    padding: 0.52rem 0.92rem; border-radius: 9px; font-size: 0.84rem; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--border); background: var(--bg-alt); color: var(--text);
+    transition: all 0.15s ease; font-family: var(--font-sans);
+  }
+  .btn:hover:not(:disabled) { background: var(--card-hover); border-color: #475569; color: #fff; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--cisco); color: #0b1120; border-color: var(--cisco); font-weight: 700; }
+  .btn-primary:hover:not(:disabled) { background: #7dd3fc; border-color: #7dd3fc; color: #0b1120; }
+  .btn-ok { background: var(--ok); color: #0b1120; border-color: var(--ok); font-weight: 700; }
+  .btn-ok:hover:not(:disabled) { background: #4ade80; border-color: #4ade80; color: #0b1120; }
+  .btn-err { background: var(--err); color: #fff; border-color: var(--err); font-weight: 700; }
+  .btn-err:hover:not(:disabled) { background: #f87171; border-color: #f87171; }
+  .btn-warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(251,191,36,0.45); font-weight: 700; }
+  .btn-warn:hover:not(:disabled) { background: rgba(251,191,36,0.22); }
+  .btn-lg { padding: 0.72rem 1.35rem; font-size: 0.94rem; border-radius: 10px; }
+  .btn-sm { padding: 0.28rem 0.62rem; font-size: 0.74rem; border-radius: 7px; }
+
+  /* Progress */
+  .progress-wrap { width: 100%; height: 8px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cisco), var(--linux)); transition: width 0.28s ease; }
+
+  /* Mission Picker */
+  .mission-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(295px, 1fr)); gap: 1rem; }
+  .mission-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 1.15rem; display: flex; flex-direction: column; gap: 0.65rem;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .mission-card:hover { transform: translateY(-2px); border-color: var(--cisco); }
+  .mission-card.completed { border-color: rgba(34,197,94,0.48); }
+  .mission-card.inprogress { border-color: rgba(56,189,248,0.48); }
+  .mission-card h3 { font-size: 1.02rem; color: #fff; line-height: 1.32; }
+  .mission-card p { font-size: 0.8rem; color: var(--muted); }
+  .mission-meta { display: flex; flex-wrap: wrap; gap: 0.45rem; font-family: var(--font-mono); font-size: 0.73rem; color: var(--muted); }
+  .mission-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: auto; padding-top: 0.35rem; }
+
+  /* Active Mission */
+  .game-topbar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 0.7rem; margin-bottom: 0.9rem;
+    background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 0.95rem;
+  }
+  .game-stats { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+  .stat-pill {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 0.3rem 0.62rem; font-family: var(--font-mono); font-size: 0.75rem; color: #e2e8f0;
+  }
+  .toggle-label {
+    display: inline-flex; align-items: center; gap: 0.38rem; cursor: pointer;
+    font-size: 0.76rem; color: var(--muted); background: var(--card); border: 1px solid var(--border);
+    padding: 0.3rem 0.62rem; border-radius: 8px; user-select: none;
+  }
+  .toggle-label input { accent-color: var(--warn); }
+
+  /* SVG Topology */
+  .topo-box {
+    background: var(--bg-alt); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 0.8rem; margin-bottom: 0.95rem; overflow-x: auto;
+  }
+  .topo-box svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  @keyframes pulseCisco {
+    0%,100% { filter: drop-shadow(0 0 4px #38bdf8) drop-shadow(0 0 9px rgba(56,189,248,0.45)); }
+    50% { filter: drop-shadow(0 0 11px #38bdf8) drop-shadow(0 0 20px rgba(56,189,248,0.8)); }
+  }
+  @keyframes pulseLinux {
+    0%,100% { filter: drop-shadow(0 0 4px #4ade80) drop-shadow(0 0 9px rgba(74,222,128,0.45)); }
+    50% { filter: drop-shadow(0 0 11px #4ade80) drop-shadow(0 0 20px rgba(74,222,128,0.8)); }
+  }
+  @keyframes pulseWin {
+    0%,100% { filter: drop-shadow(0 0 4px #fb7185) drop-shadow(0 0 9px rgba(251,113,133,0.45)); }
+    50% { filter: drop-shadow(0 0 11px #fb7185) drop-shadow(0 0 20px rgba(251,113,133,0.8)); }
+  }
+  .active-cisco { animation: pulseCisco 1.6s infinite ease-in-out; }
+  .active-linux { animation: pulseLinux 1.6s infinite ease-in-out; }
+  .active-win { animation: pulseWin 1.6s infinite ease-in-out; }
+
+  /* Stepper */
+  .stepper { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.9rem; align-items: center; }
+  .step-pill {
+    width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-family: var(--font-mono); font-size: 0.77rem;
+    font-weight: 700; cursor: pointer; transition: all 0.14s ease;
+  }
+  .step-pill:hover { border-color: var(--cisco); color: #fff; }
+  .step-pill.done { background: var(--ok-bg); color: var(--ok); border-color: rgba(34,197,94,0.48); }
+  .step-pill.current { background: var(--cisco); color: #0b1120; border-color: var(--cisco); transform: scale(1.07); }
+
+  /* Param chips */
+  .chips-row { display: flex; flex-wrap: wrap; gap: 0.42rem; margin: 0.7rem 0 0.95rem; }
+  .param-chip {
+    background: var(--bg-alt); border: 1px solid var(--border); border-radius: 7px;
+    padding: 0.24rem 0.58rem; font-family: var(--font-mono); font-size: 0.75rem; color: #f1f5f9;
+  }
+  .param-chip span { color: var(--muted); margin-right: 0.28rem; }
+
+  /* Terminal */
+  .terminal-wrap { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .terminal-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem;
+    padding: 0.42rem 0.85rem; background: var(--bg-alt); border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 0.75rem;
+  }
+  .terminal-textarea {
+    width: 100%; min-height: 140px; background: transparent; border: none; outline: none;
+    padding: 0.85rem 1rem; color: #f8fafc; font-family: var(--font-mono); font-size: 0.9rem;
+    line-height: 1.62; resize: vertical;
+  }
+
+  /* Feedback */
+  .fb-panel { border-radius: 11px; padding: 1.1rem; margin-top: 0.95rem; border: 1px solid transparent; animation: fadeIn 0.2s ease; }
+  .fb-wrong { background: var(--err-bg); border-color: rgba(239,68,68,0.48); }
+  .fb-correct { background: var(--ok-bg); border-color: rgba(34,197,94,0.48); }
+  .fb-hint { background: var(--warn-bg); border-color: rgba(251,191,36,0.45); color: #fef3c7; font-size: 0.86rem; }
+
+  .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 0.8rem; margin: 0.85rem 0 0.95rem; }
+  .compare-box { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 0.75rem 0.9rem; }
+  .compare-box h4 { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 0.5rem; font-family: var(--font-mono); }
+  .cmp-line { font-family: var(--font-mono); font-size: 0.8rem; padding: 0.18rem 0; display: flex; gap: 0.45rem; align-items: flex-start; word-break: break-word; }
+  .cmp-note { color: var(--muted); font-size: 0.73rem; margin-left: 0.35rem; }
+
+  .sim-output {
+    background: var(--bg); border: 1px solid rgba(34,197,94,0.35); border-radius: 9px;
+    padding: 0.72rem 0.95rem; font-family: var(--font-mono); font-size: 0.8rem;
+    color: #bbf7d0; white-space: pre-wrap; margin: 0.75rem 0 0.95rem; overflow-x: auto;
+  }
+
+  /* Completion Screen */
+  .complete-card {
+    background: var(--card); border: 1px solid rgba(34,197,94,0.48); border-radius: 14px;
+    padding: 2rem 1.4rem; text-align: center;
+  }
+  .breakdown-list {
+    text-align: left; max-width: 780px; margin: 1.25rem auto 1.4rem;
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg-alt);
+  }
+  .breakdown-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 0.65rem;
+    padding: 0.55rem 0.85rem; border-bottom: 1px solid var(--border); font-size: 0.82rem;
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+
+  /* Common Components */
+  .warn-box {
+    background: var(--warn-bg); border: 1px solid rgba(251,191,36,0.38);
+    border-left: 4px solid var(--warn); border-radius: 9px; padding: 0.75rem 0.95rem;
+    margin-bottom: 0.95rem; font-size: 0.83rem; color: #fef3c7;
+  }
+  .cmd-block { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; margin-top: 0.55rem; overflow: hidden; }
+  .cmd-block-head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.45rem;
+    padding: 0.36rem 0.75rem; background: var(--bg-alt); border-bottom: 1px solid var(--border);
+  }
+  .cmd-lines { padding: 0.65rem 0.85rem; font-family: var(--font-mono); font-size: 0.81rem; overflow-x: auto; line-height: 1.65; }
+  .prompt-txt { user-select: none; opacity: 0.75; margin-right: 0.35rem; }
+
+  .sc-step { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.95rem 1.05rem; margin-bottom: 0.85rem; }
+  .sc-step.done { border-color: rgba(34,197,94,0.42); opacity: 0.85; }
+  .sc-step.done .sc-title { text-decoration: line-through; color: var(--muted); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.1rem; align-items: center; }
+  .search-input {
+    flex: 1; min-width: 220px; background: var(--bg-alt); border: 1px solid var(--border);
+    border-radius: 9px; padding: 0.52rem 0.85rem; color: #fff; font-size: 0.87rem; outline: none;
+  }
+  .search-input:focus { border-color: var(--cisco); }
+  .pill {
+    padding: 0.35rem 0.74rem; border-radius: 999px; font-size: 0.76rem; font-weight: 600;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer;
+  }
+  .pill.active { background: var(--cisco); color: #0b1120; border-color: var(--cisco); }
+  .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 0.95rem; }
+
+  /* Quiz */
+  .quiz-box { max-width: 780px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.35rem; }
+  .mcq-opt {
+    width: 100%; text-align: left; padding: 0.76rem 0.95rem; background: var(--bg-alt);
+    border: 1px solid var(--border); border-radius: 9px; color: var(--text);
+    font-family: var(--font-mono); font-size: 0.84rem; cursor: pointer; margin-bottom: 0.48rem;
+    transition: border-color 0.14s ease;
+  }
+  .mcq-opt:hover:not(:disabled) { border-color: var(--cisco); }
+  .mcq-opt.correct { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .mcq-opt.wrong { border-color: var(--err); background: var(--err-bg); color: var(--err); }
+
+  /* Tables & Grids */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); margin-bottom: 1.25rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.81rem; text-align: left; }
+  th, td { padding: 0.56rem 0.78rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--bg-alt); color: #fff; font-weight: 700; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  code { font-family: var(--font-mono); font-size: 0.78rem; background: var(--bg-alt); padding: 0.1rem 0.3rem; border-radius: 4px; border: 1px solid rgba(51,65,85,0.8); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.65rem; margin-bottom: 1.25rem; }
+
+  #toast {
+    position: fixed; bottom: 1.2rem; right: 1.2rem; background: var(--bg-alt);
+    border: 1px solid var(--ok); color: var(--ok); padding: 0.52rem 0.92rem;
+    border-radius: 9px; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700;
+    transform: translateY(70px); opacity: 0; transition: all 0.2s ease; pointer-events: none; z-index: 999;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  footer { border-top: 1px solid var(--border); background: var(--bg-alt); padding: 0.85rem; text-align: center; font-size: 0.75rem; color: var(--muted); }
+  @media (max-width: 640px) {
+    .lab-grid, .compare-grid { grid-template-columns: 1fr; }
+    .tab-btn { padding: 0.4rem 0.58rem; font-size: 0.77rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">Q48</div>
+      <div>
+        <h1>Síťařský Průvodce Q1-48 &amp; Zápočtový Trenažér</h1>
+        <p>100% offline • Nekonečně opakovatelné mise • Anonymizováno</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="game" onclick="switchTab('game')">🎮 Hra: Krok za krokem</button>
+      <button class="tab-btn" data-tab="scenarios" onclick="switchTab('scenarios')">📋 Zápočtové scénáře (A/B/C)</button>
+      <button class="tab-btn" data-tab="labs" onclick="switchTab('labs')">📚 Průvodce cvičeními (c01–c10)</button>
+      <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">🧪 Rychlý kvíz</button>
+      <button class="tab-btn" data-tab="cheat" onclick="switchTab('cheat')">⚡ Rychlý tahák &amp; Subnetting</button>
+    </nav>
+  </div>
+  <div class="legend-bar">
+    <div class="legend-inner">
+      <span><span class="dot" style="background:var(--cisco)"></span><strong style="color:var(--cisco)">Cisco IOS</strong></span>
+      <span><span class="dot" style="background:var(--linux)"></span><strong style="color:var(--linux)">Linux (AlmaLinux 9.4)</strong></span>
+      <span><span class="dot" style="background:var(--win)"></span><strong style="color:var(--win)">Windows 11</strong></span>
+      <span><span class="dot" style="background:var(--warn)"></span><strong style="color:var(--warn)">Wireshark / Chytáky</strong></span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: HRA KROK ZA KROKEM -->
+  <section id="tab-game" class="tab-panel active">
+    <div id="game-root"></div>
+  </section>
+
+  <!-- TAB 2: ZÁPOČTOVÉ SCÉNÁŘE -->
+  <section id="tab-scenarios" class="tab-panel">
+    <div class="section-head">
+      <div>
+        <h2>📋 Zápočtové scénáře (Varianta A / B / C)</h2>
+        <p>Anonymizovaná zadání s opravenými tabulkami subnettingu, SVG topologií a checklistem příkazů.</p>
+      </div>
+    </div>
+    <div id="sc-switcher" style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem"></div>
+    <div id="sc-root"></div>
+  </section>
+
+  <!-- TAB 3: PRŮVODCE CVIČENÍMI -->
+  <section id="tab-labs" class="tab-panel">
+    <div class="section-head">
+      <div>
+        <h2>📚 Průvodce cvičeními (c01–c10)</h2>
+        <p>Kompletní přehled příkazů z laboratorních PDF s vyhledáváním a filtrem podle OS.</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="lab-search" class="search-input" placeholder="Hledej příkaz, službu nebo soubor (např. named-checkzone, dhclient, mdix, arp)..." oninput="renderLabs()">
+      <div style="display:flex;flex-wrap:wrap;gap:0.35rem" id="lab-filters">
+        <button class="pill active" data-os="all" onclick="setLabFilter('all')">Vše</button>
+        <button class="pill" data-os="cisco" onclick="setLabFilter('cisco')">Cisco IOS</button>
+        <button class="pill" data-os="linux" onclick="setLabFilter('linux')">Linux</button>
+        <button class="pill" data-os="win" onclick="setLabFilter('win')">Windows</button>
+        <button class="pill" data-os="ws" onclick="setLabFilter('ws')">Wireshark</button>
+      </div>
+    </div>
+    <div class="lab-grid" id="labs-root"></div>
+  </section>
+
+  <!-- TAB 4: RYCHLÝ KVÍZ -->
+  <section id="tab-quiz" class="tab-panel">
+    <div class="section-head">
+      <div>
+        <h2>🧪 Rychlý kvíz</h2>
+        <p>26 otázek na příkazy, porty, Wireshark, STP a subnetting. Po dokončení se otázky znovu promíchají.</p>
+      </div>
+      <div class="stat-pill" id="quiz-best">Rekord: 0 / 26</div>
+    </div>
+    <div id="quiz-root"></div>
+  </section>
+
+  <!-- TAB 5: RYCHLÝ TAHÁK & SUBNETTING -->
+  <section id="tab-cheat" class="tab-panel">
+    <div class="section-head">
+      <div>
+        <h2>⚡ Rychlý tahák &amp; Subnetting</h2>
+        <p>Přihlašovací údaje, porty, diagram módů Cisco IOS, srovnávací tabulka, Wireshark a vyřešené VLSM/IPv6 tabulky.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="border-color:rgba(251,191,36,0.4)">
+        <h3 style="color:var(--warn);margin-bottom:0.55rem">Přihlašovací údaje v labu Q1-48</h3>
+        <div style="font-family:var(--font-mono);font-size:0.81rem;line-height:1.85">
+          <div>• <strong style="color:var(--linux)">AlmaLinux 9.4:</strong> <code>root</code> / <code>rootlin</code></div>
+          <div>• <strong style="color:var(--win)">Windows 11 / RDP:</strong> <code>root</code> / <code>rootwin</code></div>
+          <div>• <strong>FTP test účet (vsftpd):</strong> <code>test</code> / <code>test</code></div>
+          <div>• <strong style="color:var(--cisco)">Cisco hesla v zápočtu:</strong> enable <code>class</code>, konzole <code>cisco</code></div>
+          <div>• <strong>Konzole PuTTY / minicom:</strong> COM1 / 9600 baud</div>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(56,189,248,0.4)">
+        <h3 style="color:var(--cisco);margin-bottom:0.55rem">Wireshark filtry &amp; enkapsulace</h3>
+        <div style="font-family:var(--font-mono);font-size:0.78rem;line-height:1.8">
+          <div>• <code>dhcp</code> | <code>dhcpv6</code> | <code>dns</code> | <code>http</code> | <code>icmp</code></div>
+          <div>• RS/RA: <code>icmpv6.type == 133 || icmpv6.type == 134</code></div>
+          <div>• NS/NA: <code>icmpv6.type == 135 || icmpv6.type == 136</code></div>
+          <div>• RDP: <code>tcp.port == 3389</code> | Filtr IP: <code>ip.addr == &lt;IP&gt;</code></div>
+          <div style="margin-top:0.35rem;color:var(--warn)">• <strong>DHCPv4 Discover:</strong> Eth II → IPv4 → UDP (68→67) → DHCP</div>
+          <div style="color:var(--warn)">• <strong>ICMPv6 Echo:</strong> Eth II → IPv6 → ICMPv6 (type 128/129)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="card"><strong style="font-size:1.15rem;color:var(--warn);font-family:var(--font-mono)">20/21</strong> <code>TCP</code><div style="font-size:0.79rem;color:var(--muted)">FTP (vsftpd)</div></div>
+      <div class="card"><strong style="font-size:1.15rem;color:var(--linux);font-family:var(--font-mono)">22</strong> <code>TCP</code><div style="font-size:0.79rem;color:var(--muted)">SSH</div></div>
+      <div class="card"><strong style="font-size:1.15rem;color:var(--cisco);font-family:var(--font-mono)">53</strong> <code>UDP/TCP</code><div style="font-size:0.79rem;color:var(--muted)">DNS (named)</div></div>
+      <div class="card"><strong style="font-size:1.15rem;color:var(--cisco);font-family:var(--font-mono)">67/68</strong> <code>UDP</code><div style="font-size:0.79rem;color:var(--muted)">DHCPv4 srv/kl.</div></div>
+      <div class="card"><strong style="font-size:1.15rem;color:#fff;font-family:var(--font-mono)">80</strong> <code>TCP</code><div style="font-size:0.79rem;color:var(--muted)">HTTP (httpd)</div></div>
+      <div class="card"><strong style="font-size:1.15rem;color:var(--linux);font-family:var(--font-mono)">443</strong> <code>TCP</code><div style="font-size:0.79rem;color:var(--muted)">HTTPS</div></div>
+      <div class="card"><strong style="font-size:1.15rem;color:var(--warn);font-family:var(--font-mono)">546/547</strong> <code>UDP</code><div style="font-size:0.79rem;color:var(--muted)">DHCPv6 kl./srv</div></div>
+      <div class="card"><strong style="font-size:1.15rem;color:var(--win);font-family:var(--font-mono)">3389</strong> <code>TCP</code><div style="font-size:0.79rem;color:var(--muted)">RDP</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:1.25rem;overflow-x:auto">
+      <h3 style="color:var(--cisco);margin-bottom:0.7rem">Diagram módů Cisco IOS</h3>
+      <svg viewBox="0 0 820 190" style="max-width:100%;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#38bdf8"/></marker></defs>
+        <rect x="20" y="65" width="120" height="52" rx="8" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
+        <text x="80" y="88" fill="#38bdf8" font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle">R1&gt;</text>
+        <text x="80" y="105" fill="#94a3b8" font-family="sans-serif" font-size="10" text-anchor="middle">User EXEC</text>
+
+        <line x1="140" y1="84" x2="225" y2="84" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr)"/>
+        <text x="182" y="76" fill="#e2e8f0" font-family="monospace" font-size="10" text-anchor="middle">enable</text>
+        <line x1="225" y1="100" x2="140" y2="100" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#arr)"/>
+        <text x="182" y="114" fill="#94a3b8" font-family="monospace" font-size="9" text-anchor="middle">disable</text>
+
+        <rect x="228" y="65" width="135" height="52" rx="8" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
+        <text x="295" y="88" fill="#38bdf8" font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle">R1#</text>
+        <text x="295" y="105" fill="#94a3b8" font-family="sans-serif" font-size="10" text-anchor="middle">Privileged (show/clock)</text>
+
+        <line x1="363" y1="84" x2="455" y2="84" stroke="#38bdf8" stroke-width="1.8" marker-end="url(#arr)"/>
+        <text x="409" y="76" fill="#e2e8f0" font-family="monospace" font-size="10" text-anchor="middle">conf t</text>
+        <line x1="455" y1="100" x2="363" y2="100" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#arr)"/>
+        <text x="409" y="114" fill="#94a3b8" font-family="monospace" font-size="9" text-anchor="middle">exit / end</text>
+
+        <rect x="458" y="65" width="142" height="52" rx="8" fill="#111827" stroke="#38bdf8" stroke-width="2"/>
+        <text x="529" y="88" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">R1(config)#</text>
+        <text x="529" y="105" fill="#94a3b8" font-family="sans-serif" font-size="10" text-anchor="middle">Global Config</text>
+
+        <line x1="600" y1="78" x2="660" y2="38" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="600" y1="91" x2="660" y2="91" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="600" y1="104" x2="660" y2="145" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <rect x="663" y="14" width="142" height="44" rx="7" fill="#111827" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="734" y="34" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">(config-if)#</text>
+        <text x="734" y="49" fill="#94a3b8" font-family="monospace" font-size="9" text-anchor="middle">interface ...</text>
+
+        <rect x="663" y="69" width="142" height="44" rx="7" fill="#111827" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="734" y="89" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">(config-dhcp)#</text>
+        <text x="734" y="104" fill="#94a3b8" font-family="monospace" font-size="9" text-anchor="middle">ip/ipv6 dhcp pool</text>
+
+        <rect x="663" y="124" width="142" height="44" rx="7" fill="#111827" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="734" y="144" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">(config-line)#</text>
+        <text x="734" y="159" fill="#94a3b8" font-family="monospace" font-size="9" text-anchor="middle">line con 0 / vty 0 4</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Úkol</th><th style="color:var(--cisco)">Cisco IOS</th><th style="color:var(--linux)">Linux (AlmaLinux 9.4)</th><th style="color:var(--win)">Windows 11</th></tr></thead>
+        <tbody>
+          <tr><td>Výpis IP adres</td><td><code>show ip interface brief</code></td><td><code>ip addr show</code> / <code>ip a</code></td><td><code>ipconfig /all</code></td></tr>
+          <tr><td>Přidání IPv4</td><td><code>ip address &lt;IP&gt; &lt;maska&gt;</code></td><td><code>ip addr add &lt;IP/p&gt; dev enp0s3</code></td><td>GUI <code>ncpa.cpl</code></td></tr>
+          <tr><td>Směrovací tabulka</td><td><code>show ip route</code> / <code>show ipv6 route</code></td><td><code>ip route</code> / <code>ip -6 route</code></td><td><code>route print</code></td></tr>
+          <tr><td>ARP výpis / smazání</td><td><code>show arp</code> / <code>clear arp-cache</code></td><td><code>arp</code> / <code>ip neighbor flush all</code></td><td><code>arp -a</code> / <code>arp -d</code></td></tr>
+          <tr><td>IPv6 ND výpis / smazání</td><td><code>show / clear ipv6 neighbors</code></td><td><code>ip -6 neighbor show / flush all</code></td><td><code>netsh interface ipv6 show/delete neighbors</code></td></tr>
+          <tr><td>TCP / UDP sokety</td><td>—</td><td><code>ss -tanp</code> / <code>ss -uanp</code></td><td><code>netstat -an -p tcp/udp</code></td></tr>
+          <tr><td>Traceroute</td><td><code>traceroute &lt;IP&gt;</code></td><td><code>traceroute &lt;IP&gt;</code></td><td><code>tracert &lt;IP&gt;</code></td></tr>
+          <tr><td>DNS dotaz</td><td>—</td><td><code>dig</code>, <code>nslookup</code>, <code>host</code></td><td><code>nslookup</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Varianta / Síť</th><th>Požadavek</th><th>Adresa sítě</th><th>Prefix</th><th>Maska</th><th>1. adresa</th><th>Poslední</th><th>Broadcast</th><th>IPv6 (/64)</th></tr></thead>
+        <tbody>
+          <tr><td colspan="9" style="background:var(--cisco-bg);font-weight:700;color:var(--cisco)">Varianta A: 192.168.56.128/25 &amp; 2001:abcd:ef::/48</td></tr>
+          <tr><td>LAN-A</td><td>50</td><td><code>192.168.56.128</code></td><td>/26</td><td><code>255.255.255.192</code></td><td>.129</td><td>.190</td><td>.191</td><td><code>2001:abcd:ef::/64</code></td></tr>
+          <tr><td>LAN-B</td><td>10</td><td><code>192.168.56.192</code></td><td>/28</td><td><code>255.255.255.240</code></td><td>.193</td><td>.206</td><td>.207</td><td><code>2001:abcd:ef:1::/64</code></td></tr>
+          <tr><td>rezerva</td><td>5</td><td><code>192.168.56.208</code></td><td>/29</td><td><code>255.255.255.248</code></td><td>.209</td><td>.214</td><td>.215</td><td><code>2001:abcd:ef:2::/64</code></td></tr>
+          <tr><td colspan="9" style="background:var(--cisco-bg);font-weight:700;color:var(--cisco)">Varianta B: 17.17.17.160/27 &amp; 2a01:17:17::/48</td></tr>
+          <tr><td>LAN-A</td><td>10</td><td><code>17.17.17.160</code></td><td>/28</td><td><code>255.255.255.240</code></td><td>.161</td><td>.174</td><td>.175</td><td><code>2a01:17:17:a::/64</code></td></tr>
+          <tr><td>rezerva 1</td><td>5</td><td><code>17.17.17.176</code></td><td>/29</td><td><code>255.255.255.248</code></td><td>.177</td><td>.182</td><td>.183</td><td><code>2a01:17:17:b::/64</code></td></tr>
+          <tr><td>rezerva 2</td><td>2</td><td><code>17.17.17.184</code></td><td>/30</td><td><code>255.255.255.252</code></td><td>.185</td><td>.186</td><td>.187</td><td><code>2a01:17:17:c::/64</code></td></tr>
+          <tr><td colspan="9" style="background:var(--cisco-bg);font-weight:700;color:var(--cisco)">Varianta C: 17.17.64.192/26 &amp; 2a01:17:64::/48</td></tr>
+          <tr><td>LAN-A</td><td>30</td><td><code>17.17.64.192</code></td><td>/27</td><td><code>255.255.255.224</code></td><td>.193</td><td>.222</td><td>.223</td><td><code>2a01:17:64:a::/64</code></td></tr>
+          <tr><td>rezerva 1</td><td>10</td><td><code>17.17.64.224</code></td><td>/28</td><td><code>255.255.255.240</code></td><td>.225</td><td>.238</td><td>.239</td><td><code>2a01:17:64:b::/64</code></td></tr>
+          <tr><td>rezerva 2</td><td>5</td><td><code>17.17.64.240</code></td><td>/29</td><td><code>255.255.255.248</code></td><td>.241</td><td>.246</td><td>.247</td><td><code>2a01:17:64:c::/64</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="warn-box">
+      <strong>Nejčastější chyby u zápočtu:</strong>
+      (1) U <strong>Varianty B</strong> má <code>/28</code> velikost 16 adres (<code>.160–.175</code>), takže <strong>rezerva 1</strong> je <code>.176/29</code> a <strong>rezerva 2</strong> je <code>.184/30</code> (ne <code>.172</code>!).
+      (2) U <strong>Varianty C</strong> drž 3. oktet <strong>64</strong> a velikost bloku <code>/27</code> = 32 adres (<code>.192–.223</code>).
+      (3) U <strong>IPv6</strong> zapisuj ID podsítě do 4. kvartetu: <code>2a01:17:64:a::/64</code> (ne <code>::a</code>).
+    </div>
+  </section>
+</main>
+
+<footer>Síťařský Průvodce Q1-48 &amp; Zápočtový Trenažér • 100% offline • Zero external dependencies</footer>
+<div id="toast">Zkopírováno!</div>
+
+<script>
+// ==================== SAFE STORAGE & HELPERS ====================
+function storeGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+function storeSet(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg || 'Zkopírováno!';
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1450);
+}
+function copyText(txt, btn) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try {
+    document.execCommand('copy');
+    toast('Zkopírováno!');
+    if (btn) { const o = btn.textContent; btn.textContent = 'OK!'; setTimeout(() => btn.textContent = o, 1000); }
+  } catch (e) {}
+  document.body.removeChild(ta);
+}
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById('tab-' + id);
+  const btn = document.querySelector('.tab-btn[data-tab="' + id + '"]');
+  if (panel) panel.classList.add('active');
+  if (btn) btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ==================== TOPOLOGY SVGs ====================
+function buildTopoSvg(type, activeDev, activeOs) {
+  const col = activeOs === 'cisco' ? '#38bdf8' : activeOs === 'linux' ? '#4ade80' : '#fb7185';
+  const cls = (d) => d === activeDev ? ' class="active-' + activeOs + '"' : '';
+  const str = (d, def) => d === activeDev ? col : def;
+  const sw = (d) => d === activeDev ? '3.4' : '2';
+
+  if (type === 'A') {
+    return '<svg viewBox="0 0 760 124" xmlns="http://www.w3.org/2000/svg">'
+      + '<line x1="125" y1="62" x2="245" y2="62" stroke="#475569" stroke-width="2.5"/>'
+      + '<line x1="320" y1="62" x2="432" y2="62" stroke="#475569" stroke-width="2.5"/>'
+      + '<line x1="496" y1="62" x2="622" y2="62" stroke="#475569" stroke-width="2.5"/>'
+      + '<path d="M 464 30 Q 565 4 672 30" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 4"/>'
+      + '<text x="565" y="13" fill="#94a3b8" font-family="monospace" font-size="9" text-anchor="middle">console</text>'
+      + '<g' + cls('PC1') + '><rect x="30" y="36" width="95" height="52" rx="8" fill="#1e293b" stroke="' + str('PC1','#fb7185') + '" stroke-width="' + sw('PC1') + '"/>'
+      + '<text x="77" y="58" fill="#fb7185" font-family="monospace" font-size="11.5" font-weight="bold" text-anchor="middle">PC1 (Win)</text>'
+      + '<text x="77" y="75" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">DHCP v4/v6</text></g>'
+      + '<g' + cls('S1') + '><rect x="245" y="40" width="75" height="44" rx="8" fill="#1e293b" stroke="' + str('S1','#38bdf8') + '" stroke-width="' + sw('S1') + '"/>'
+      + '<text x="282" y="67" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">S1</text></g>'
+      + '<g' + cls('R1') + '><circle cx="464" cy="62" r="32" fill="#1e293b" stroke="' + str('R1','#38bdf8') + '" stroke-width="' + sw('R1') + '"/>'
+      + '<text x="464" y="67" fill="#38bdf8" font-family="monospace" font-size="13" font-weight="bold" text-anchor="middle">R1</text></g>'
+      + '<text x="382" y="52" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">Gi0/0/0 .129</text>'
+      + '<text x="556" y="52" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">Gi0/0/1 .193</text>'
+      + '<g' + cls('server') + '><rect x="622" y="32" width="108" height="60" rx="8" fill="#1e293b" stroke="' + str('server','#4ade80') + '" stroke-width="' + sw('server') + '"/>'
+      + '<text x="676" y="54" fill="#4ade80" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">server (Lin)</text>'
+      + '<text x="676" y="70" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">.194/28</text>'
+      + '<text x="676" y="83" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">:1::2/64</text></g></svg>';
+  }
+  if (type === 'B') {
+    return '<svg viewBox="0 0 760 128" xmlns="http://www.w3.org/2000/svg">'
+      + '<line x1="125" y1="36" x2="228" y2="64" stroke="#475569" stroke-width="2.5"/>'
+      + '<line x1="125" y1="92" x2="228" y2="64" stroke="#475569" stroke-width="2.5"/>'
+      + '<line x1="296" y1="64" x2="380" y2="64" stroke="#475569" stroke-width="2.5"/>'
+      + '<line x1="442" y1="64" x2="540" y2="64" stroke="#475569" stroke-width="2.5"/>'
+      + '<line x1="600" y1="64" x2="660" y2="64" stroke="#475569" stroke-width="2.5"/>'
+      + '<g' + cls('PC1') + '><rect x="28" y="15" width="97" height="42" rx="7" fill="#1e293b" stroke="' + str('PC1','#fb7185') + '" stroke-width="' + sw('PC1') + '"/>'
+      + '<text x="76" y="33" fill="#fb7185" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">PC1 (Win)</text>'
+      + '<text x="76" y="48" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">.162 / ::2</text></g>'
+      + '<g' + cls('PC2') + '><rect x="28" y="71" width="97" height="42" rx="7" fill="#1e293b" stroke="' + str('PC2','#4ade80') + '" stroke-width="' + sw('PC2') + '"/>'
+      + '<text x="76" y="89" fill="#4ade80" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">PC2 (Lin)</text>'
+      + '<text x="76" y="104" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">.163 / ::3</text></g>'
+      + '<g' + cls('S1') + '><rect x="228" y="43" width="68" height="42" rx="7" fill="#1e293b" stroke="' + str('S1','#38bdf8') + '" stroke-width="' + sw('S1') + '"/>'
+      + '<text x="262" y="68" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">S1</text></g>'
+      + '<g' + cls('R1') + '><circle cx="412" cy="64" r="30" fill="#1e293b" stroke="' + str('R1','#38bdf8') + '" stroke-width="' + sw('R1') + '"/>'
+      + '<text x="412" y="69" fill="#38bdf8" font-family="monospace" font-size="12.5" font-weight="bold" text-anchor="middle">R1</text></g>'
+      + '<text x="492" y="53" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">10.0.0.2/24</text>'
+      + '<rect x="540" y="43" width="60" height="42" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>'
+      + '<text x="570" y="68" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">S25</text>'
+      + '<circle cx="692" cy="64" r="30" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>'
+      + '<text x="692" y="61" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">R25</text>'
+      + '<text x="692" y="75" fill="#94a3b8" font-family="monospace" font-size="8" text-anchor="middle">1.1.1.1</text></svg>';
+  }
+  if (type === 'C') {
+    return '<svg viewBox="0 0 760 132" xmlns="http://www.w3.org/2000/svg">'
+      + '<line x1="125" y1="58" x2="210" y2="58" stroke="#475569" stroke-width="2.5"/>'
+      + '<line x1="274" y1="58" x2="355" y2="58" stroke="#475569" stroke-width="2.5"/>'
+      + '<line x1="420" y1="58" x2="520" y2="58" stroke="#475569" stroke-width="2.5"/>'
+      + '<line x1="580" y1="58" x2="660" y2="58" stroke="#475569" stroke-width="2.5"/>'
+      + '<line x1="387" y1="80" x2="387" y2="100" stroke="#4ade80" stroke-width="2.5"/>'
+      + '<g' + cls('PC1') + '><rect x="28" y="34" width="97" height="48" rx="7" fill="#1e293b" stroke="' + str('PC1','#fb7185') + '" stroke-width="' + sw('PC1') + '"/>'
+      + '<text x="76" y="55" fill="#fb7185" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">PC1 (Win)</text>'
+      + '<text x="76" y="70" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">LAN-A</text></g>'
+      + '<g' + cls('R1') + '><circle cx="242" cy="58" r="30" fill="#1e293b" stroke="' + str('R1','#38bdf8') + '" stroke-width="' + sw('R1') + '"/>'
+      + '<text x="242" y="63" fill="#38bdf8" font-family="monospace" font-size="12.5" font-weight="bold" text-anchor="middle">R1</text></g>'
+      + '<rect x="355" y="37" width="65" height="42" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>'
+      + '<text x="387" y="62" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">S1</text>'
+      + '<g' + cls('server') + '><rect x="304" y="99" width="166" height="27" rx="6" fill="#1e293b" stroke="' + str('server','#4ade80') + '" stroke-width="' + sw('server') + '"/>'
+      + '<text x="387" y="116" fill="#4ade80" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">server (Lin) 10.0.0.5/24</text></g>'
+      + '<rect x="520" y="37" width="60" height="42" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>'
+      + '<text x="550" y="62" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">S25</text>'
+      + '<circle cx="692" cy="58" r="30" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>'
+      + '<text x="692" y="55" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">R25</text>'
+      + '<text x="692" y="70" fill="#94a3b8" font-family="monospace" font-size="7.5" text-anchor="middle">195.178.72.0</text></svg>';
+  }
+  if (type === 'DNS') {
+    return '<svg viewBox="0 0 720 118" xmlns="http://www.w3.org/2000/svg">'
+      + '<line x1="150" y1="59" x2="295" y2="59" stroke="#475569" stroke-width="2.5"/>'
+      + '<line x1="380" y1="59" x2="520" y2="59" stroke="#475569" stroke-width="2.5"/>'
+      + '<g' + cls('PC') + '><rect x="35" y="33" width="115" height="52" rx="8" fill="#1e293b" stroke="' + str('PC','#fb7185') + '" stroke-width="' + sw('PC') + '"/>'
+      + '<text x="92" y="55" fill="#fb7185" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">Klient (Win)</text>'
+      + '<text x="92" y="72" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">nslookup</text></g>'
+      + '<rect x="295" y="37" width="85" height="44" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>'
+      + '<text x="337" y="64" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">S1</text>'
+      + '<g' + cls('DNS') + '><rect x="520" y="29" width="155" height="60" rx="8" fill="#1e293b" stroke="' + str('DNS','#4ade80') + '" stroke-width="' + sw('DNS') + '"/>'
+      + '<text x="597" y="51" fill="#4ade80" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">DNS (Linux)</text>'
+      + '<text x="597" y="67" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">172.16.1.5/24</text>'
+      + '<text x="597" y="80" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">ns1.mendelu.lab</text></g></svg>';
+  }
+  return '<svg viewBox="0 0 700 110" xmlns="http://www.w3.org/2000/svg">'
+    + '<line x1="160" y1="55" x2="295" y2="55" stroke="#475569" stroke-width="2.5"/>'
+    + '<line x1="400" y1="55" x2="530" y2="55" stroke="#475569" stroke-width="2.5"/>'
+    + '<g' + cls('Win') + '><rect x="42" y="29" width="118" height="52" rx="8" fill="#1e293b" stroke="' + str('Win','#fb7185') + '" stroke-width="' + sw('Win') + '"/>'
+    + '<text x="101" y="53" fill="#fb7185" font-family="monospace" font-size="11.5" font-weight="bold" text-anchor="middle">Windows 11</text>'
+    + '<text x="101" y="69" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">CMD</text></g>'
+    + '<g' + cls('S1') + '><rect x="295" y="29" width="105" height="52" rx="8" fill="#1e293b" stroke="' + str('S1','#38bdf8') + '" stroke-width="' + sw('S1') + '"/>'
+    + '<text x="347" y="53" fill="#38bdf8" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">Switch S1</text>'
+    + '<text x="347" y="69" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">Cisco IOS</text></g>'
+    + '<g' + cls('Lin') + '><rect x="530" y="29" width="125" height="52" rx="8" fill="#1e293b" stroke="' + str('Lin','#4ade80') + '" stroke-width="' + sw('Lin') + '"/>'
+    + '<text x="592" y="53" fill="#4ade80" font-family="monospace" font-size="11.5" font-weight="bold" text-anchor="middle">AlmaLinux</text>'
+    + '<text x="592" y="69" fill="#94a3b8" font-family="monospace" font-size="8.5" text-anchor="middle">Bash</text></g></svg>';
+}
+
+// ==================== 5 MISSIONS DATA ====================
+const missions = [
+  {
+    id: 'm1', topo: 'A', tag: 'Varianta A',
+    title: 'Mise 1: Zápočet Varianta A — DHCPv4, DHCPv6 & Zabezpečení R1',
+    subtitle: '192.168.56.128/25 • 2001:abcd:ef::/48',
+    steps: [
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'Nastav IPv4 adresu na rozhraní Gi0/0/0 (LAN-A)',
+        desc:'Vstup do rozhraní Gi0/0/0, nastav první použitelnou IPv4 adresu ze sítě LAN-A (/26) a rozhraní zapni.',
+        params:[['Rozhraní','Gi0/0/0'],['IPv4','192.168.56.129'],['Maska','255.255.255.192 (/26)']],
+        hint:'Použij interface Gi0/0/0, pak ip address <IP> <maska> a nakonec no shutdown.',
+        explain:'Na Cisco IOS se zadává celá maska sítě (255.255.255.192), ne /26. Rozhraní routeru je defaultně vypnuté, proto je nutné no shutdown.',
+        sol:['interface Gi0/0/0','ip address 192.168.56.129 255.255.255.192','no shutdown'],
+        out:'%LINK-3-UPDOWN: Interface GigabitEthernet0/0/0, changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on GigabitEthernet0/0/0, changed state to up',
+        checks:[
+          {re:/^interface\s+gigabitethernet0\/0\/0$/,lbl:'interface Gi0/0/0'},
+          {re:/^ip\s+address\s+192\.168\.56\.129\s+255\.255\.255\.192$/,lbl:'ip address 192.168.56.129 255.255.255.192'},
+          {re:/^no\s+shutdown$/,lbl:'no shutdown'}
+        ] },
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'Nastav IPv4 adresu na rozhraní Gi0/0/1 (LAN-B)',
+        desc:'Nastav bránu pro síť LAN-B (/28) na rozhraní Gi0/0/1 a nezapomeň port zapnout.',
+        params:[['Rozhraní','Gi0/0/1'],['IPv4','192.168.56.193'],['Maska','255.255.255.240 (/28)']],
+        hint:'Stejný postup jako u Gi0/0/0, jen maska /28 je 255.255.255.240.',
+        explain:'LAN-B potřebuje 10 zařízení → prefix /28 (14 použitelných adres), maska 255.255.255.240.',
+        sol:['interface Gi0/0/1','ip address 192.168.56.193 255.255.255.240','no shutdown'],
+        out:'%LINK-3-UPDOWN: Interface GigabitEthernet0/0/1, changed state to up',
+        checks:[
+          {re:/^interface\s+gigabitethernet0\/0\/1$/,lbl:'interface Gi0/0/1'},
+          {re:/^ip\s+address\s+192\.168\.56\.193\s+255\.255\.255\.240$/,lbl:'ip address 192.168.56.193 255.255.255.240'},
+          {re:/^no\s+shutdown$/,lbl:'no shutdown'}
+        ] },
+      { dev:'server', os:'linux', prompt:'[root@alma9 ~]#', title:'Linux server — IPv4 adresa a výchozí brána',
+        desc:'Nastav na rozhraní enp0s3 statickou IPv4 adresu serveru a přidej výchozí bránu na R1.',
+        params:[['Rozhraní','enp0s3'],['IPv4/prefix','192.168.56.194/28'],['Brána','192.168.56.193']],
+        hint:'Použij ip addr add 192.168.56.194/28 dev enp0s3 a ip route add default via 192.168.56.193.',
+        explain:'Pozor na častý překlep „defualt“ z PDF c07 — správně je „default“!',
+        sol:['ip addr add 192.168.56.194/28 dev enp0s3','ip route add default via 192.168.56.193'],
+        out:'(OK — adresa 192.168.56.194/28 a výchozí brána 192.168.56.193 přidány)',
+        checks:[
+          {re:/^ip\s+address\s+add\s+192\.168\.56\.194\/28\s+dev\s+enp0s3$/,lbl:'ip addr add 192.168.56.194/28 dev enp0s3'},
+          {re:/^ip\s+route\s+add\s+default\s+via\s+192\.168\.56\.193$/,lbl:'ip route add default via 192.168.56.193'}
+        ] },
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'Nastav DHCPv4 server na R1 pro síť LAN-A',
+        desc:'Vyluč adresy .129 až .135, vytvoř DHCPv4 pool LAN_A s rozsahem LAN-A, výchozí bránou a DNS 1.1.1.1.',
+        params:[['Excluded','192.168.56.129 192.168.56.135'],['Pool','LAN_A'],['Network','192.168.56.128 255.255.255.192'],['GW','192.168.56.129'],['DNS','1.1.1.1']],
+        hint:'ip dhcp excluded-address ... potom ip dhcp pool LAN_A, network ..., default-router ..., dns-server ...',
+        explain:'Příkaz ip dhcp excluded-address musí být v globálním módu (config)#, ne uvnitř poolu.',
+        sol:['ip dhcp excluded-address 192.168.56.129 192.168.56.135','ip dhcp pool LAN_A','network 192.168.56.128 255.255.255.192','default-router 192.168.56.129','dns-server 1.1.1.1'],
+        out:'(OK — DHCPv4 pool LAN_A je aktivní)',
+        checks:[
+          {re:/^ip\s+dhcp\s+excluded-address\s+192\.168\.56\.129\s+192\.168\.56\.135$/,lbl:'ip dhcp excluded-address 192.168.56.129 192.168.56.135'},
+          {re:/^ip\s+dhcp\s+pool\s+lan_a$/,lbl:'ip dhcp pool LAN_A'},
+          {re:/^network\s+192\.168\.56\.128\s+(255\.255\.255\.192|\/26)$/,lbl:'network 192.168.56.128 255.255.255.192'},
+          {re:/^default-router\s+192\.168\.56\.129$/,lbl:'default-router 192.168.56.129'},
+          {re:/^dns-server\s+1\.1\.1\.1$/,lbl:'dns-server 1.1.1.1'}
+        ] },
+      { dev:'PC1', os:'win', prompt:'C:\\>', title:'PC1 Windows — Obnova DHCPv4 zápůjčky',
+        desc:'Uvolni starou IPv4 adresu na Windows a vyžádej si novou z DHCP serveru R1.',
+        params:[['OS','Windows 11 CMD']],
+        hint:'Použij ipconfig /release a ipconfig /renew.',
+        explain:'Přepínač /release zahodí starou zápůjčku, /renew spustí nový proces DORA (Discover, Offer, Request, ACK).',
+        sol:['ipconfig /release','ipconfig /renew'],
+        out:'IPv4 Address. . . . . . . . . . . : 192.168.56.136\nDefault Gateway . . . . . . . . . : 192.168.56.129\nDNS Servers . . . . . . . . . . . : 1.1.1.1',
+        checks:[
+          {re:/^ipconfig\s+\/release$/,lbl:'ipconfig /release'},
+          {re:/^ipconfig\s+\/renew$/,lbl:'ipconfig /renew'}
+        ] },
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'R1 — Zapni IPv6 směrování a nastav obě rozhraní',
+        desc:'Povol globálně ipv6 unicast-routing, nastav na Gi0/0/0 globální IPv6 i link-local fe80::1 a na Gi0/0/1 globální IPv6.',
+        params:[['Gi0/0/0','2001:abcd:ef::1/64 + fe80::1 link-local'],['Gi0/0/1','2001:abcd:ef:1::1/64']],
+        hint:'Nezapomeň klíčové slovo link-local na konci ipv6 address fe80::1 link-local.',
+        explain:'Bez ipv6 unicast-routing router neposílá Router Advertisement (RA) zprávy ani nesměruje IPv6 pakety.',
+        sol:['ipv6 unicast-routing','interface Gi0/0/0','ipv6 address 2001:abcd:ef::1/64','ipv6 address fe80::1 link-local','interface Gi0/0/1','ipv6 address 2001:abcd:ef:1::1/64'],
+        out:'(OK — IPv6 unicast routing zapnut a obě rozhraní nakonfigurována)',
+        checks:[
+          {re:/^ipv6\s+unicast-routing$/,lbl:'ipv6 unicast-routing'},
+          {re:/^interface\s+gigabitethernet0\/0\/0$/,lbl:'interface Gi0/0/0'},
+          {re:/^ipv6\s+address\s+2001:abcd:ef::1\/64$/,lbl:'ipv6 address 2001:abcd:ef::1/64'},
+          {re:/^ipv6\s+address\s+fe80::1\s+link-local$/,lbl:'ipv6 address fe80::1 link-local'},
+          {re:/^interface\s+gigabitethernet0\/0\/1$/,lbl:'interface Gi0/0/1'},
+          {re:/^ipv6\s+address\s+2001:abcd:ef:1::1\/64$/,lbl:'ipv6 address 2001:abcd:ef:1::1/64'}
+        ] },
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'R1 — Stavový DHCPv6 pool LAN_A6 & přiřazení',
+        desc:'Vytvoř DHCPv6 pool LAN_A6 s prefixem LAN-A a DNS, poté ho přiřaď na Gi0/0/0 a nastav ND příznaky pro stavové DHCPv6.',
+        params:[['Pool','LAN_A6'],['Prefix','2001:abcd:ef::/64'],['DNS','2606:4700:4700::1111'],['Rozhraní','Gi0/0/0']],
+        hint:'Nezapomeň na ipv6 nd prefix default 1800 1800 no-autoconfig a ipv6 nd managed-config-flag.',
+        explain:'Flag managed-config-flag (M=1) říká klientům, že si mají vyžádat IPv6 adresu z DHCPv6 serveru; no-autoconfig vypíná SLAAC.',
+        sol:['ipv6 dhcp pool LAN_A6','address prefix 2001:abcd:ef::/64','dns-server 2606:4700:4700::1111','interface Gi0/0/0','ipv6 dhcp server LAN_A6','ipv6 nd prefix default 1800 1800 no-autoconfig','ipv6 nd managed-config-flag'],
+        out:'(OK — stavové DHCPv6 je aktivní na rozhraní Gi0/0/0)',
+        checks:[
+          {re:/^ipv6\s+dhcp\s+pool\s+lan_a6$/,lbl:'ipv6 dhcp pool LAN_A6'},
+          {re:/^address\s+prefix\s+2001:abcd:ef::\/64$/,lbl:'address prefix 2001:abcd:ef::/64'},
+          {re:/^dns-server\s+2606:4700:4700::1111$/,lbl:'dns-server 2606:4700:4700::1111'},
+          {re:/^interface\s+gigabitethernet0\/0\/0$/,lbl:'interface Gi0/0/0'},
+          {re:/^ipv6\s+dhcp\s+server\s+lan_a6$/,lbl:'ipv6 dhcp server LAN_A6'},
+          {re:/^ipv6\s+nd\s+prefix\s+default\s+1800\s+1800\s+no-autoconfig$/,lbl:'ipv6 nd prefix default 1800 1800 no-autoconfig'},
+          {re:/^ipv6\s+nd\s+managed-config-flag$/,lbl:'ipv6 nd managed-config-flag'}
+        ] },
+      { dev:'PC1', os:'win', prompt:'C:\\>', title:'PC1 Windows — Obnova DHCPv6 zápůjčky',
+        desc:'Uvolni a obnov IPv6 adresu na Windows stanici PC1.',
+        params:[['OS','Windows 11 CMD']],
+        hint:'Přidej 6 na konec přepínačů: ipconfig /release6 a ipconfig /renew6.',
+        explain:'Pro IPv6 používá Windows samostatné přepínače /release6 a /renew6.',
+        sol:['ipconfig /release6','ipconfig /renew6'],
+        out:'IPv6 Address. . . . . . . . . . . : 2001:abcd:ef::1000\nDNS Servers . . . . . . . . . . . : 2606:4700:4700::1111',
+        checks:[
+          {re:/^ipconfig\s+\/release6$/,lbl:'ipconfig /release6'},
+          {re:/^ipconfig\s+\/renew6$/,lbl:'ipconfig /renew6'}
+        ] },
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'R1 — Základní zabezpečení routeru',
+        desc:'Nastav hostname R1, šifrované heslo privilegovaného módu „class“, zákaz DNS překladu a konzoli s heslem „cisco“, login a odhlášením po 20 min.',
+        params:[['Hostname','R1'],['Enable','class'],['Konzole','cisco / 20 min']],
+        hint:'Nezapomeň na příkaz login pod line console 0 a exec-timeout 20 0.',
+        explain:'Poznámka: příkaz clock set se v reálu nezadává v (config)#, ale v privilegovaném módu R1#!',
+        sol:['hostname R1','enable secret class','no ip domain-lookup','line console 0','password cisco','login','exec-timeout 20 0'],
+        out:'(OK — základní zabezpečení R1 hotovo)',
+        checks:[
+          {re:/^hostname\s+r1$/,lbl:'hostname R1'},
+          {re:/^enable\s+secret\s+class$/,lbl:'enable secret class'},
+          {re:/^no\s+ip\s+domain-lookup$/,lbl:'no ip domain-lookup'},
+          {re:/^line\s+console\s+0$/,lbl:'line console 0'},
+          {re:/^password\s+cisco$/,lbl:'password cisco'},
+          {re:/^login$/,lbl:'login'},
+          {re:/^exec-timeout\s+20(\s+0)?$/,lbl:'exec-timeout 20 0'}
+        ] },
+      { dev:'R1', os:'cisco', prompt:'R1#', title:'R1 — Výpis DHCPv4 zápůjček & připomínka clock set',
+        desc:'Zobraz tabulku přiřazených IPv4 adres z DHCP serveru.',
+        params:[['Mód','R1#']],
+        hint:'show ip dhcp binding',
+        explain:'V privilegovaném módu R1# se zadává jak show ip dhcp binding, tak i clock set 12:00:00 13 May 2025.',
+        sol:['show ip dhcp binding'],
+        out:'IP address       Client-ID/Hardware address   Lease expiration        Type\n192.168.56.136   0100.5056.a1b2.c3            May 14 2025 12:00 PM    Automatic',
+        checks:[{re:/^(do\s+)?show\s+ip\s+dhcp\s+binding$/,lbl:'show ip dhcp binding'}] }
+    ]
+  },
+  {
+    id: 'm2', topo: 'B', tag: 'Varianta B',
+    title: 'Mise 2: Zápočet Varianta B — Default Route & SSH',
+    subtitle: '17.17.17.160/27 • 2a01:17:17::/48',
+    steps: [
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'R1 (Gi0/0/0) — IPv4 brána LAN-A',
+        desc:'Nastav IPv4 adresu na rozhraní Gi0/0/0 (/28) a rozhraní zapni.',
+        params:[['Rozhraní','Gi0/0/0'],['IPv4','17.17.17.161'],['Maska','255.255.255.240']],
+        hint:'interface Gi0/0/0 -> ip address -> no shutdown',
+        explain:'LAN-A potřebuje 10 zařízení → maska /28 (255.255.255.240).',
+        sol:['interface Gi0/0/0','ip address 17.17.17.161 255.255.255.240','no shutdown'],
+        out:'%LINK-3-UPDOWN: Interface GigabitEthernet0/0/0, changed state to up',
+        checks:[{re:/^interface\s+gigabitethernet0\/0\/0$/,lbl:'interface Gi0/0/0'},{re:/^ip\s+address\s+17\.17\.17\.161\s+255\.255\.255\.240$/,lbl:'ip address 17.17.17.161 255.255.255.240'},{re:/^no\s+shutdown$/,lbl:'no shutdown'}] },
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'R1 (Gi0/0/1) — IPv4 linka k R25',
+        desc:'Nastav IPv4 adresu na Gi0/0/1 směrem k R25 (/24) a zapni rozhraní.',
+        params:[['Rozhraní','Gi0/0/1'],['IPv4','10.0.0.2'],['Maska','255.255.255.0']],
+        hint:'interface Gi0/0/1 -> ip address 10.0.0.2 255.255.255.0 -> no shutdown',
+        explain:'Spojovací síť k R25 je pevně zadaná jako 10.0.0.0/24 (R25 má .1, R1 má .2).',
+        sol:['interface Gi0/0/1','ip address 10.0.0.2 255.255.255.0','no shutdown'],
+        out:'%LINK-3-UPDOWN: Interface GigabitEthernet0/0/1, changed state to up',
+        checks:[{re:/^interface\s+gigabitethernet0\/0\/1$/,lbl:'interface Gi0/0/1'},{re:/^ip\s+address\s+10\.0\.0\.2\s+255\.255\.255\.0$/,lbl:'ip address 10.0.0.2 255.255.255.0'},{re:/^no\s+shutdown$/,lbl:'no shutdown'}] },
+      { dev:'PC2', os:'linux', prompt:'[root@alma9 ~]#', title:'PC2 Linux — IPv4 adresa a výchozí brána',
+        desc:'Přidej na enp0s3 IPv4 adresu 17.17.17.163/28 a výchozí bránu 17.17.17.161.',
+        params:[['IPv4','17.17.17.163/28'],['Brána','17.17.17.161']],
+        hint:'ip addr add ... dev enp0s3 a ip route add default via ...',
+        explain:'PC2 je v LAN-A (3. použitelná adresa = .163) a bránou je R1 (.161).',
+        sol:['ip addr add 17.17.17.163/28 dev enp0s3','ip route add default via 17.17.17.161'],
+        out:'(OK — IPv4 a výchozí brána nastaveny na PC2)',
+        checks:[{re:/^ip\s+address\s+add\s+17\.17\.17\.163\/28\s+dev\s+enp0s3$/,lbl:'ip addr add 17.17.17.163/28 dev enp0s3'},{re:/^ip\s+route\s+add\s+default\s+via\s+17\.17\.17\.161$/,lbl:'ip route add default via 17.17.17.161'}] },
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'R1 — Zapni IPv6 routing a nastav rozhraní',
+        desc:'Povol ipv6 unicast-routing, na Gi0/0/0 nastav 2a01:17:17:a::1/64 + fe80::1 link-local a na Gi0/0/1 nastav 2a01:1:1:1::2/64.',
+        params:[['Gi0/0/0','2a01:17:17:a::1/64 + fe80::1'],['Gi0/0/1','2a01:1:1:1::2/64']],
+        hint:'Pozor na 4. kvartet u LAN-A (2a01:17:17:a::1/64).',
+        explain:'Linka k R25 používá 2a01:1:1:1::/64 (R25 má ::1, R1 má ::2).',
+        sol:['ipv6 unicast-routing','interface Gi0/0/0','ipv6 address 2a01:17:17:a::1/64','ipv6 address fe80::1 link-local','interface Gi0/0/1','ipv6 address 2a01:1:1:1::2/64'],
+        out:'(OK — dual-stack na R1 hotov)',
+        checks:[{re:/^ipv6\s+unicast-routing$/,lbl:'ipv6 unicast-routing'},{re:/^interface\s+gigabitethernet0\/0\/0$/,lbl:'interface Gi0/0/0'},{re:/^ipv6\s+address\s+2a01:17:17:a::1\/64$/,lbl:'ipv6 address 2a01:17:17:a::1/64'},{re:/^ipv6\s+address\s+fe80::1\s+link-local$/,lbl:'ipv6 address fe80::1 link-local'},{re:/^interface\s+gigabitethernet0\/0\/1$/,lbl:'interface Gi0/0/1'},{re:/^ipv6\s+address\s+2a01:1:1:1::2\/64$/,lbl:'ipv6 address 2a01:1:1:1::2/64'}] },
+      { dev:'PC2', os:'linux', prompt:'[root@alma9 ~]#', title:'PC2 Linux — IPv6 adresa a brána',
+        desc:'Přidej na enp0s3 IPv6 adresu 2a01:17:17:a::3/64 a výchozí IPv6 bránu 2a01:17:17:a::1.',
+        params:[['IPv6','2a01:17:17:a::3/64'],['Brána','2a01:17:17:a::1']],
+        hint:'ip -6 addr add ... dev enp0s3 a ip -6 route add default via ...',
+        explain:'Pro IPv6 směrování na Linuxu nezapomeň přepínač -6 u ip route.',
+        sol:['ip -6 addr add 2a01:17:17:a::3/64 dev enp0s3','ip -6 route add default via 2a01:17:17:a::1'],
+        out:'(OK — IPv6 na PC2 nastaveno)',
+        checks:[{re:/^ip\s+(-6\s+)?address\s+add\s+2a01:17:17:a::3\/64\s+dev\s+enp0s3$/,lbl:'ip -6 addr add 2a01:17:17:a::3/64 dev enp0s3'},{re:/^ip\s+-6\s+route\s+add\s+default\s+via\s+2a01:17:17:a::1$/,lbl:'ip -6 route add default via 2a01:17:17:a::1'}] },
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'R1 — Výchozí statické routy (IPv4 & IPv6)',
+        desc:'Nastav výchozí statickou routu pro IPv4 přes 10.0.0.1 a pro IPv6 přes 2a01:1:1:1::1.',
+        params:[['IPv4 default','0.0.0.0 0.0.0.0 10.0.0.1'],['IPv6 default','::/0 2a01:1:1:1::1']],
+        hint:'ip route 0.0.0.0 0.0.0.0 <gw> a ipv6 route ::/0 <gw>.',
+        explain:'Výchozí routa („quad zero“) posílá veškerý neznámý provoz směrem k R25 (simulace Internetu).',
+        sol:['ip route 0.0.0.0 0.0.0.0 10.0.0.1','ipv6 route ::/0 2a01:1:1:1::1'],
+        out:'(OK — výchozí IPv4 i IPv6 routy přidány)',
+        checks:[{re:/^ip\s+route\s+0\.0\.0\.0\s+0\.0\.0\.0\s+10\.0\.0\.1$/,lbl:'ip route 0.0.0.0 0.0.0.0 10.0.0.1'},{re:/^ipv6\s+route\s+::\/0\s+2a01:1:1:1::1$/,lbl:'ipv6 route ::/0 2a01:1:1:1::1'}] },
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'R1 — Zabezpečení & zapnutí SSH',
+        desc:'Nastav hostname R1, doménu mendelu.lab, enable secret class, uživatele admin s heslem tajne, vygeneruj RSA klíč a povol SSH na VTY 0 4 s login local.',
+        params:[['Doména','mendelu.lab'],['Uživatel','admin / tajne'],['VTY','line vty 0 4']],
+        hint:'Po crypto key generate rsa zadej line vty 0 4, transport input ssh a login local.',
+        explain:'Bez hostname a ip domain-name nelze vygenerovat RSA klíč pro SSH.',
+        sol:['hostname R1','ip domain-name mendelu.lab','enable secret class','username admin secret tajne','crypto key generate rsa','line vty 0 4','transport input ssh','login local'],
+        out:'% Generating 2048 bit RSA keys, keys will be non-exportable...\n[OK] SSH na VTY 0–4 povoleno.',
+        checks:[{re:/^hostname\s+r1$/,lbl:'hostname R1'},{re:/^ip\s+domain-name\s+mendelu\.lab$/,lbl:'ip domain-name mendelu.lab'},{re:/^enable\s+secret\s+class$/,lbl:'enable secret class'},{re:/^username\s+\S+\s+(secret|password)\s+\S+$/,lbl:'username admin secret tajne'},{re:/^crypto\s+key\s+generate\s+rsa$/,lbl:'crypto key generate rsa'},{re:/^line\s+vty\s+0\s+4$/,lbl:'line vty 0 4'},{re:/^transport\s+input\s+ssh$/,lbl:'transport input ssh'},{re:/^login\s+local$/,lbl:'login local'}] },
+      { dev:'R1', os:'cisco', prompt:'R1#', title:'R1 — Výpis IPv4 směrovací tabulky',
+        desc:'Ověř směrovací tabulku na routeru R1.',
+        params:[['Mód','R1#']],
+        hint:'show ip route',
+        explain:'V tabulce uvidíš přímo připojené sítě (C) i tvou výchozí statickou cestu (S*).',
+        sol:['show ip route'],
+        out:'S*   0.0.0.0/0 [1/0] via 10.0.0.1\nC    10.0.0.0/24 is directly connected, GigabitEthernet0/0/1\nC    17.17.17.160/28 is directly connected, GigabitEthernet0/0/0',
+        checks:[{re:/^(do\s+)?show\s+ip\s+route$/,lbl:'show ip route'}] }
+    ]
+  },
+  {
+    id: 'm3', topo: 'C', tag: 'Varianta C',
+    title: 'Mise 3: Zápočet Varianta C — Statický Routing & Linux Server',
+    subtitle: '17.17.64.192/26 • 2a01:17:64::/48',
+    steps: [
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'R1 (Gi0/0/0) — IPv4 LAN-A',
+        desc:'Nastav IPv4 adresu na rozhraní Gi0/0/0 (/27) a rozhraní zapni.',
+        params:[['Rozhraní','Gi0/0/0'],['IPv4','17.17.64.193'],['Maska','255.255.255.224']],
+        hint:'interface Gi0/0/0 -> ip address 17.17.64.193 255.255.255.224 -> no shutdown',
+        explain:'Pozor na 3. oktet: u Varianty C je to 64 (ne 17)!',
+        sol:['interface Gi0/0/0','ip address 17.17.64.193 255.255.255.224','no shutdown'],
+        out:'%LINK-3-UPDOWN: Interface GigabitEthernet0/0/0, changed state to up',
+        checks:[{re:/^interface\s+gigabitethernet0\/0\/0$/,lbl:'interface Gi0/0/0'},{re:/^ip\s+address\s+17\.17\.64\.193\s+255\.255\.255\.224$/,lbl:'ip address 17.17.64.193 255.255.255.224'},{re:/^no\s+shutdown$/,lbl:'no shutdown'}] },
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'R1 (Gi0/0/1) — IPv4 tranzitní síť',
+        desc:'Nastav IPv4 adresu 10.0.0.2/24 na rozhraní Gi0/0/1 a zapni ho.',
+        params:[['Rozhraní','Gi0/0/1'],['IPv4','10.0.0.2'],['Maska','255.255.255.0']],
+        hint:'interface Gi0/0/1 -> ip address 10.0.0.2 255.255.255.0 -> no shutdown',
+        explain:'Tranzitní síť spojuje R1 (.2), Linux server (.5) a R25 (.1).',
+        sol:['interface Gi0/0/1','ip address 10.0.0.2 255.255.255.0','no shutdown'],
+        out:'%LINK-3-UPDOWN: Interface GigabitEthernet0/0/1, changed state to up',
+        checks:[{re:/^interface\s+gigabitethernet0\/0\/1$/,lbl:'interface Gi0/0/1'},{re:/^ip\s+address\s+10\.0\.0\.2\s+255\.255\.255\.0$/,lbl:'ip address 10.0.0.2 255.255.255.0'},{re:/^no\s+shutdown$/,lbl:'no shutdown'}] },
+      { dev:'server', os:'linux', prompt:'[root@alma9 ~]#', title:'Linux server — IPv4 a výchozí brána',
+        desc:'Nastav na enp0s3 IPv4 adresu 10.0.0.5/24 a výchozí bránu na R1 (10.0.0.2).',
+        params:[['IPv4','10.0.0.5/24'],['Brána','10.0.0.2']],
+        hint:'ip addr add 10.0.0.5/24 dev enp0s3 a ip route add default via 10.0.0.2',
+        explain:'Server používá jako bránu R1 (10.0.0.2).',
+        sol:['ip addr add 10.0.0.5/24 dev enp0s3','ip route add default via 10.0.0.2'],
+        out:'(OK — server nastaven na 10.0.0.5/24)',
+        checks:[{re:/^ip\s+address\s+add\s+10\.0\.0\.5\/24\s+dev\s+enp0s3$/,lbl:'ip addr add 10.0.0.5/24 dev enp0s3'},{re:/^ip\s+route\s+add\s+default\s+via\s+10\.0\.0\.2$/,lbl:'ip route add default via 10.0.0.2'}] },
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'R1 — Statická IPv4 routa do vzdálené sítě',
+        desc:'Přidej statickou routu do sítě 195.178.72.0/24 přes 10.0.0.1.',
+        params:[['Cíl','195.178.72.0 255.255.255.0'],['Next-hop','10.0.0.1']],
+        hint:'ip route 195.178.72.0 255.255.255.0 10.0.0.1',
+        explain:'Tady se nejedná o default route (0.0.0.0), ale o konkrétní síť 195.178.72.0/24.',
+        sol:['ip route 195.178.72.0 255.255.255.0 10.0.0.1'],
+        out:'(OK — statická IPv4 routa přidána)',
+        checks:[{re:/^ip\s+route\s+195\.178\.72\.0\s+255\.255\.255\.0\s+10\.0\.0\.1$/,lbl:'ip route 195.178.72.0 255.255.255.0 10.0.0.1'}] },
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'R1 — IPv6 směrování a obě rozhraní',
+        desc:'Zapni ipv6 unicast-routing a nastav IPv6 na Gi0/0/0 a Gi0/0/1.',
+        params:[['Gi0/0/0','2a01:17:64:a::1/64'],['Gi0/0/1','2a01:1:1:1::2/64']],
+        hint:'Pozor: podsíť LAN-A má „a“ ve 4. kvartetu!',
+        explain:'V zadání je častá chyba psát ::a místo :a::1.',
+        sol:['ipv6 unicast-routing','interface Gi0/0/0','ipv6 address 2a01:17:64:a::1/64','interface Gi0/0/1','ipv6 address 2a01:1:1:1::2/64'],
+        out:'(OK — IPv6 rozhraní R1 aktivní)',
+        checks:[{re:/^ipv6\s+unicast-routing$/,lbl:'ipv6 unicast-routing'},{re:/^interface\s+gigabitethernet0\/0\/0$/,lbl:'interface Gi0/0/0'},{re:/^ipv6\s+address\s+2a01:17:64:a::1\/64$/,lbl:'ipv6 address 2a01:17:64:a::1/64'},{re:/^interface\s+gigabitethernet0\/0\/1$/,lbl:'interface Gi0/0/1'},{re:/^ipv6\s+address\s+2a01:1:1:1::2\/64$/,lbl:'ipv6 address 2a01:1:1:1::2/64'}] },
+      { dev:'R1', os:'cisco', prompt:'R1(config)#', title:'R1 — Statická IPv6 routa do vzdálené sítě',
+        desc:'Přidej statickou IPv6 routu do 2001:718:803::/64 přes 2a01:1:1:1::1.',
+        params:[['Prefix','2001:718:803::/64'],['Next-hop','2a01:1:1:1::1']],
+        hint:'ipv6 route 2001:718:803::/64 2a01:1:1:1::1',
+        explain:'U IPv6 statické routy se píše prefix přímo s lomítkem (/64).',
+        sol:['ipv6 route 2001:718:803::/64 2a01:1:1:1::1'],
+        out:'(OK — statická IPv6 routa přidána)',
+        checks:[{re:/^ipv6\s+route\s+2001:718:803::\/64\s+2a01:1:1:1::1$/,lbl:'ipv6 route 2001:718:803::/64 2a01:1:1:1::1'}] },
+      { dev:'server', os:'linux', prompt:'[root@alma9 ~]#', title:'Linux server — Traceroute & výpis IPv6',
+        desc:'Vytrasuj cestu ze serveru na 195.178.72.1 a vypiš IPv6 adresy.',
+        params:[['Cíl','195.178.72.1']],
+        hint:'traceroute 195.178.72.1 a ip -6 addr show',
+        explain:'Na Linuxu je traceroute (ne tracert jako na Windows).',
+        sol:['traceroute 195.178.72.1','ip -6 addr show'],
+        out:'1  10.0.0.2  0.5 ms\n2  10.0.0.1  0.9 ms\n3  195.178.72.1  1.1 ms',
+        checks:[{re:/^traceroute\s+195\.178\.72\.1$/,lbl:'traceroute 195.178.72.1'},{re:/^ip\s+-6\s+address(\s+show)?$/,lbl:'ip -6 addr show'}] }
+    ]
+  },
+  {
+    id: 'm4', topo: 'DNS', tag: 'Linux c09',
+    title: 'Mise 4: DNS Server na Linuxu (BIND9 / named)',
+    subtitle: '172.16.1.0/24 • mendelu.lab',
+    steps: [
+      { dev:'DNS', os:'linux', prompt:'[root@alma9 ~]#', title:'Uvolnění DHCP a statické IPv4/IPv6 adresy',
+        desc:'Uvolni staré DHCP zápůjčky (IPv4 i IPv6) a nastav statickou IPv4 172.16.1.5/24 a IPv6 2001:718:803:1::5/64 na enp0s3.',
+        params:[['IPv4','172.16.1.5/24'],['IPv6','2001:718:803:1::5/64']],
+        hint:'dhclient -r, dhclient -6 -r, ip addr add ..., ip -6 addr add ...',
+        explain:'DNS server musí mít vždy statickou adresu, aby ho klienti našli.',
+        sol:['dhclient -r','dhclient -6 -r','ip addr add 172.16.1.5/24 dev enp0s3','ip -6 addr add 2001:718:803:1::5/64 dev enp0s3'],
+        out:'(OK — DHCP zápůjčky uvolněny a statické adresy nastaveny)',
+        checks:[{re:/^dhclient\s+-r$/,lbl:'dhclient -r'},{re:/^dhclient\s+-6\s+-r$/,lbl:'dhclient -6 -r'},{re:/^ip\s+address\s+add\s+172\.16\.1\.5\/24\s+dev\s+enp0s3$/,lbl:'ip addr add 172.16.1.5/24 dev enp0s3'},{re:/^ip\s+(-6\s+)?address\s+add\s+2001:718:803:1::5\/64\s+dev\s+enp0s3$/,lbl:'ip -6 addr add 2001:718:803:1::5/64 dev enp0s3'}] },
+      { dev:'DNS', os:'linux', prompt:'[root@alma9 ~]#', title:'Kontrola syntaxe /etc/named.conf',
+        desc:'Ověř správnost hlavního konfiguračního souboru BIND9.',
+        params:[['Soubor','/etc/named.conf']],
+        hint:'named-checkconf /etc/named.conf',
+        explain:'Prázdný výstup znamená, že konfigurace nemá syntaktické chyby.',
+        sol:['named-checkconf /etc/named.conf'],
+        out:'(bez chyby — syntaxe /etc/named.conf je v pořádku)',
+        checks:[{re:/^named-checkconf(\s+\/etc\/named\.conf)?$/,lbl:'named-checkconf /etc/named.conf'}] },
+      { dev:'DNS', os:'linux', prompt:'[root@alma9 ~]#', title:'Kontrola přímé zóny mendelu.lab',
+        desc:'Zkontroluj zónový soubor /var/named/db.primy pro zónu mendelu.lab.',
+        params:[['Zóna','mendelu.lab'],['Soubor','/var/named/db.primy']],
+        hint:'named-checkzone mendelu.lab /var/named/db.primy',
+        explain:'První argument je název zóny, druhý je cesta k souboru.',
+        sol:['named-checkzone mendelu.lab /var/named/db.primy'],
+        out:'zone mendelu.lab/IN: loaded serial 2025051301\nOK',
+        checks:[{re:/^named-checkzone\s+mendelu\.lab\s+\/var\/named\/db\.primy$/,lbl:'named-checkzone mendelu.lab /var/named/db.primy'}] },
+      { dev:'DNS', os:'linux', prompt:'[root@alma9 ~]#', title:'Kontrola reverzní zóny IPv4',
+        desc:'Zkontroluj reverzní zónu 1.16.172.in-addr.arpa v /var/named/db.reverzni.',
+        params:[['Zóna','1.16.172.in-addr.arpa'],['Soubor','/var/named/db.reverzni']],
+        hint:'named-checkzone 1.16.172.in-addr.arpa /var/named/db.reverzni',
+        explain:'U reverzní zóny se oktety sítě zapisují pozpátku.',
+        sol:['named-checkzone 1.16.172.in-addr.arpa /var/named/db.reverzni'],
+        out:'zone 1.16.172.in-addr.arpa/IN: loaded serial 2025051301\nOK',
+        checks:[{re:/^named-checkzone\s+1\.16\.172\.in-addr\.arpa\s+\/var\/named\/db\.reverzni$/,lbl:'named-checkzone 1.16.172.in-addr.arpa /var/named/db.reverzni'}] },
+      { dev:'DNS', os:'linux', prompt:'[root@alma9 ~]#', title:'Spuštění DNS a vypnutí firewallu',
+        desc:'Spusť službu named a dočasně vypni iptables.',
+        params:[['Služby','named, iptables']],
+        hint:'systemctl start named a systemctl stop iptables',
+        explain:'V labu Q1-48 se používá firewall iptables.',
+        sol:['systemctl start named','systemctl stop iptables'],
+        out:'(OK — named běží, iptables zastaveny)',
+        checks:[{re:/^systemctl\s+start\s+named$/,lbl:'systemctl start named'},{re:/^systemctl\s+stop\s+iptables$/,lbl:'systemctl stop iptables'}] },
+      { dev:'DNS', os:'linux', prompt:'[root@alma9 ~]#', title:'Ověření UDP portu 53',
+        desc:'Vypiš naslouchající UDP sokety včetně procesů.',
+        params:[['Port','53 UDP']],
+        hint:'ss -uanp nebo netstat -uanp',
+        explain:'-u znamená UDP, -a všechny sokety, -n číselně, -p jméno procesu.',
+        sol:['ss -uanp'],
+        out:'UNCONN 0 0 172.16.1.5:53  users:(("named"))',
+        checks:[{re:/^(ss|netstat)\s+-uanp$/,lbl:'ss -uanp'}] },
+      { dev:'DNS', os:'linux', prompt:'[root@alma9 ~]#', title:'Dotaz na NS a SOA záznamy přes dig',
+        desc:'Zobraz záznamy NS a SOA pro doménu mendelu.lab pomocí příkazu dig.',
+        params:[['Doména','mendelu.lab'],['Záznamy','NS, SOA']],
+        hint:'dig mendelu.lab NS a dig mendelu.lab SOA',
+        explain:'dig poskytuje nejdetailnější výpis DNS odpovědi.',
+        sol:['dig mendelu.lab NS','dig mendelu.lab SOA'],
+        out:';; ANSWER SECTION:\nmendelu.lab. 86400 IN NS ns1.mendelu.lab.',
+        checks:[{re:/^dig\s+mendelu\.lab\s+ns$/,lbl:'dig mendelu.lab NS'},{re:/^dig\s+mendelu\.lab\s+soa$/,lbl:'dig mendelu.lab SOA'}] },
+      { dev:'PC', os:'win', prompt:'C:\\>', title:'Windows klient — Test nslookup',
+        desc:'Zeptej se na překlad www.mendelu.lab přímo DNS serveru 172.16.1.5.',
+        params:[['Dotaz','www.mendelu.lab'],['Server','172.16.1.5']],
+        hint:'nslookup www.mendelu.lab 172.16.1.5',
+        explain:'Druhý parametr nslookup určuje konkrétní DNS server.',
+        sol:['nslookup www.mendelu.lab 172.16.1.5'],
+        out:'Server:  ns1.mendelu.lab\nAddress: 172.16.1.5\nName:    www.mendelu.lab\nAddress: 172.16.1.10',
+        checks:[{re:/^nslookup\s+www\.mendelu\.lab\s+172\.16\.1\.5$/,lbl:'nslookup www.mendelu.lab 172.16.1.5'}] }
+    ]
+  },
+  {
+    id: 'm5', topo: 'DRIL', tag: 'Rychlý dril',
+    title: 'Mise 5: Rychlý dril příkazů (Mix c01–c10)',
+    subtitle: '10 rychlých kroků napříč IOS, Linux a Windows',
+    steps: [
+      { dev:'S1', os:'cisco', prompt:'S1#', title:'Výpis dynamické CAM/MAC tabulky',
+        desc:'Zobraz dynamicky naučené záznamy v CAM tabulce switche.', params:[['Mód','S1#']],
+        hint:'show mac address-table dynamic', explain:'Switch si učí zdrojové MAC adresy z přicházejících rámců.',
+        sol:['show mac address-table dynamic'], out:'Mac Address Table\n1  0050.56a1.b2c3  DYNAMIC  Fa0/1',
+        checks:[{re:/^(do\s+)?show\s+mac\s+address-table\s+dynamic$/,lbl:'show mac address-table dynamic'}] },
+      { dev:'S1', os:'cisco', prompt:'S1#', title:'Smazání dynamické CAM tabulky',
+        desc:'Vymaž dynamické záznamy z MAC tabulky switche.', params:[['Mód','S1#']],
+        hint:'clear mac address-table dynamic', explain:'Statické záznamy zůstanou zachovány.',
+        sol:['clear mac address-table dynamic'], out:'(OK — dynamické záznamy vymazány)',
+        checks:[{re:/^clear\s+mac\s+address-table\s+dynamic$/,lbl:'clear mac address-table dynamic'}] },
+      { dev:'S1', os:'cisco', prompt:'S1#', title:'Zobrazení stavu Spanning Tree (STP)',
+        desc:'Vypiš stav protokolu STP na switchi S1.', params:[['Mód','S1#']],
+        hint:'show spanning-tree', explain:'Zobrazuje role portů (Root, Desg, Altn) i stavy (FWD, BLK).',
+        sol:['show spanning-tree'], out:'VLAN0001\n  Spanning tree enabled protocol rstp',
+        checks:[{re:/^(do\s+)?show\s+spanning-tree$/,lbl:'show spanning-tree'}] },
+      { dev:'S1', os:'cisco', prompt:'S1(config-if)#', title:'Vypnutí Auto-MDIX na portu Gi0/1',
+        desc:'Vypni automatické křížení na rozhraní Gi0/1.', params:[['Mód','S1(config-if)#']],
+        hint:'no mdix auto', explain:'Pak už křížený vs. přímý kabel skutečně hraje roli.',
+        sol:['no mdix auto'], out:'(OK — Auto-MDIX vypnuto)',
+        checks:[{re:/^no\s+mdix\s+auto$/,lbl:'no mdix auto'}] },
+      { dev:'S1', os:'cisco', prompt:'S1(config)#', title:'Povolení neoriginálního SFP modulu',
+        desc:'Povol na switchi transceiver třetí strany.', params:[['Mód','S1(config)#']],
+        hint:'service unsupported-transceiver', explain:'Častý příkaz z c04 při práci s optikou.',
+        sol:['service unsupported-transceiver'], out:'Warning: When Cisco determines that a fault is caused by an unsupported transceiver...',
+        checks:[{re:/^service\s+unsupported-transceiver$/,lbl:'service unsupported-transceiver'}] },
+      { dev:'S1', os:'cisco', prompt:'S1#', title:'Zobrazení stavu PoE napájení',
+        desc:'Vypiš přehled PoE napájení na portech switche.', params:[['Mód','S1#']],
+        hint:'show power inline', explain:'Ukazuje spotřebu ve Wattech i stav (auto / off).',
+        sol:['show power inline'], out:'Interface  Admin  Oper  Power(W)  Device\nFa0/1      auto   on    7.0       IP Phone',
+        checks:[{re:/^(do\s+)?show\s+power\s+inline$/,lbl:'show power inline'}] },
+      { dev:'Win', os:'win', prompt:'C:\\>', title:'Windows — Smazání ARP cache',
+        desc:'Vymaž IPv4 ARP cache ve Windows.', params:[['OS','Windows 11 CMD']],
+        hint:'arp -d', explain:'Volitelně lze přidat i hvězdičku (arp -d *).',
+        sol:['arp -d'], out:'(OK — ARP cache vymazána)',
+        checks:[{re:/^arp\s+-d(\s+\*)?$/,lbl:'arp -d'}] },
+      { dev:'Lin', os:'linux', prompt:'[root@alma9 ~]#', title:'Linux — Smazání IPv6 Neighbor cache',
+        desc:'Vymaž všechny záznamy z IPv6 Neighbor tabulky na Linuxu.', params:[['OS','AlmaLinux']],
+        hint:'ip -6 neighbor flush all', explain:'Obdoba arp -d pro protokol IPv6.',
+        sol:['ip -6 neighbor flush all'], out:'(OK — IPv6 ND cache vymazána)',
+        checks:[{re:/^ip\s+-6\s+neighbor\s+flush\s+all$/,lbl:'ip -6 neighbor flush all'}] },
+      { dev:'Lin', os:'linux', prompt:'[root@alma9 ~]#', title:'Linux — Spuštění HTTP a FTP serveru',
+        desc:'Spusť služby httpd (Apache) a vsftpd (FTP).', params:[['Služby','httpd, vsftpd']],
+        hint:'systemctl start httpd a systemctl start vsftpd', explain:'Na AlmaLinuxu/RHEL se Apache jmenuje httpd.',
+        sol:['systemctl start httpd','systemctl start vsftpd'], out:'(OK — httpd i vsftpd běží)',
+        checks:[{re:/^systemctl\s+start\s+httpd$/,lbl:'systemctl start httpd'},{re:/^systemctl\s+start\s+vsftpd$/,lbl:'systemctl start vsftpd'}] },
+      { dev:'Win', os:'win', prompt:'C:\\>', title:'Windows — Aktivní TCP sokety',
+        desc:'Zobraz číselně všechny aktivní TCP sokety ve Windows.', params:[['OS','Windows 11 CMD']],
+        hint:'netstat -an -p tcp', explain:'Přepínač -p tcp filtruje pouze TCP spojení.',
+        sol:['netstat -an -p tcp'], out:'Proto  Local Address    Foreign Address   State\nTCP    0.0.0.0:22       0.0.0.0:0         LISTENING',
+        checks:[{re:/^netstat\s+-an\s+-p\s+tcp$/,lbl:'netstat -an -p tcp'}] }
+    ]
+  }
+];
+
+// ==================== SMART VALIDATOR ====================
+function normalizeCmd(raw, os) {
+  let s = raw.trim();
+  if (!s) return '';
+  s = s.replace(/^(R1|S1|S25|Switch|Router)(\([^)]*\))?[>#]\s*/i, '');
+  s = s.replace(/^\[?root@[^\]]*\]?#\s*/i, '');
+  s = s.replace(/^C:\\[^>]*>\s*/i, '');
+  s = s.replace(/\s+/g, ' ').trim();
+  if (os === 'cisco' || os === 'win') s = s.toLowerCase();
+  if (os === 'linux') {
+    const parts = s.split(' ');
+    parts[0] = parts[0].toLowerCase();
+    s = parts.join(' ');
+    s = s.replace(/^ip\s+a(\s|$)/, 'ip address$1');
+    s = s.replace(/^ip\s+addr(\s|$)/, 'ip address$1');
+    s = s.replace(/^ip\s+-6\s+a(\s|$)/, 'ip -6 address$1');
+    s = s.replace(/^ip\s+-6\s+addr(\s|$)/, 'ip -6 address$1');
+    s = s.replace(/^ip\s+neigh(\s|$)/, 'ip neighbor$1');
+    s = s.replace(/^ip\s+-6\s+neigh(\s|$)/, 'ip -6 neighbor$1');
+    return s;
+  }
+  // Cisco abbreviations
+  s = s.replace(/^en$/, 'enable');
+  s = s.replace(/^(conf t|config t|conf term)$/, 'configure terminal');
+  s = s.replace(/^int\s+/, 'interface ');
+  s = s.replace(/^sh\s+/, 'show ');
+  s = s.replace(/^do\s+sh\s+/, 'do show ');
+  s = s.replace(/^(interface\s+)(gig|gi|g)\s*(\d)/, '$1gigabitethernet$3');
+  s = s.replace(/^(interface\s+)(fast|fa|f)\s*(\d)/, '$1fastethernet$3');
+  s = s.replace(/^no\s+shut$/, 'no shutdown');
+  s = s.replace(/^shut$/, 'shutdown');
+  s = s.replace(/^ip\s+addr\s+/, 'ip address ');
+  s = s.replace(/^ip\s+int\s+br$/, 'ip interface brief');
+  s = s.replace(/^show\s+run$/, 'show running-config');
+  s = s.replace(/^line\s+con\s+0$/, 'line console 0');
+  s = s.replace(/^exec-t\s+/, 'exec-timeout ');
+  s = s.replace(/^ip\s+dom\s+/, 'ip domain-name ');
+  s = s.replace(/^ipv6\s+uni$/, 'ipv6 unicast-routing');
+  s = s.replace(/^show\s+mac\s+add\b/, 'show mac address-table');
+  s = s.replace(/^clear\s+mac\s+add\b/, 'clear mac address-table');
+  s = s.replace(/^show\s+span$/, 'show spanning-tree');
+  s = s.replace(/^trans\s+/, 'transport ');
+  s = s.replace(/^excl\s+/, 'excluded-address ');
+  s = s.replace(/^def\s+/, 'default-router ');
+  s = s.replace(/\bsec\b/, 'secret');
+  s = s.replace(/\bpass\b/, 'password');
+  return s;
+}
+
+const SKIP_MODES = new Set(['enable','configure terminal','exit','end']);
+
+function validateStep(step, rawText) {
+  const rawLines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const matched = new Set();
+  const lineResults = [];
+
+  for (let i = 0; i < rawLines.length; i++) {
+    const raw = rawLines[i];
+    const norm = normalizeCmd(raw, step.os);
+    if (step.os === 'cisco' && SKIP_MODES.has(norm)) {
+      lineResults.push({ raw, ok: true, note: 'přechod módu (OK)' });
+      continue;
+    }
+    let hit = false;
+    for (let c = 0; c < step.checks.length; c++) {
+      if (!matched.has(c) && step.checks[c].re.test(norm)) {
+        matched.add(c);
+        hit = true;
+        break;
+      }
+    }
+    lineResults.push({ raw, ok: hit });
+  }
+  const missing = step.checks.filter((_, i) => !matched.has(i));
+  return { ok: missing.length === 0, lineResults, missing };
+}
+
+// ==================== GAME STATE (INFINITE REPLAYABILITY) ====================
+const GAME_KEY = 'q48_missions_v4';
+let gameDb = storeGet(GAME_KEY, { stats: {}, active: {} });
+// stats[missionId] = { completions: 0, bestAcc: 0 }
+// active[missionId] = { stepIdx, streak, firstTry, totalRetries, stepRetries: {}, stepStatus: {}, hintsUsed: 0 }
+function saveGameDb() { storeSet(GAME_KEY, gameDb); }
+
+let activeMissionId = null;
+let phase = 'picker'; // 'picker' | 'playing' | 'wrong' | 'correct' | 'complete'
+let draftInput = '';
+let lastValRes = null;
+let showHint = false;
+let hardcoreMode = false;
+let confirmResetAll = false;
+
+function getRun(id) {
+  if (!gameDb.active[id]) {
+    gameDb.active[id] = { stepIdx: 0, streak: 0, firstTry: 0, totalRetries: 0, stepRetries: {}, stepStatus: {}, hintsUsed: 0 };
+  }
+  return gameDb.active[id];
+}
+
+function getStats(id) {
+  if (!gameDb.stats[id]) gameDb.stats[id] = { completions: 0, bestAcc: 0 };
+  return gameDb.stats[id];
+}
+
+function startOrContinueMission(id, forceFresh) {
+  if (forceFresh) {
+    gameDb.active[id] = { stepIdx: 0, streak: 0, firstTry: 0, totalRetries: 0, stepRetries: {}, stepStatus: {}, hintsUsed: 0 };
+    saveGameDb();
+  }
+  activeMissionId = id;
+  phase = 'playing';
+  draftInput = '';
+  lastValRes = null;
+  showHint = false;
+  switchTab('game');
+  renderGame();
+}
+
+function restartMissionFromStart(id) {
+  const targetId = id || activeMissionId;
+  if (!targetId) return;
+  gameDb.active[targetId] = { stepIdx: 0, streak: 0, firstTry: 0, totalRetries: 0, stepRetries: {}, stepStatus: {}, hintsUsed: 0 };
+  saveGameDb();
+  activeMissionId = targetId;
+  phase = 'playing';
+  draftInput = '';
+  lastValRes = null;
+  showHint = false;
+  toast('Mise restartována od 1. kroku!');
+  renderGame();
+}
+
+function resetAllMissions() {
+  if (!confirmResetAll) {
+    confirmResetAll = true;
+    renderGame();
+    setTimeout(() => { if (confirmResetAll) { confirmResetAll = false; renderGame(); } }, 4000);
+    return;
+  }
+  gameDb = { stats: {}, active: {} };
+  saveGameDb();
+  confirmResetAll = false;
+  toast('Celý postup misí byl resetován.');
+  renderGame();
+}
+
+function backToPicker() {
+  activeMissionId = null;
+  phase = 'picker';
+  lastValRes = null;
+  showHint = false;
+  renderGame();
+}
+
+function renderGame() {
+  const root = document.getElementById('game-root');
+
+  if (!activeMissionId || phase === 'picker') {
+    const cards = missions.map(m => {
+      const st = getStats(m.id);
+      const act = gameDb.active[m.id];
+      const hasProgress = act && (act.stepIdx > 0 || Object.keys(act.stepStatus || {}).length > 0);
+      const statusBadge = st.completions > 0
+        ? '<span class="badge badge-ok">✓ Dokončeno ' + st.completions + '×</span>'
+        : hasProgress
+          ? '<span class="badge badge-cisco">Rozehráno: krok ' + (act.stepIdx + 1) + '/' + m.steps.length + '</span>'
+          : '<span class="badge badge-muted">Nová mise</span>';
+      const pct = hasProgress ? Math.round((act.stepIdx / m.steps.length) * 100) : (st.completions > 0 ? 100 : 0);
+
+      let actions = '';
+      if (hasProgress) {
+        actions = '<button class="btn btn-primary" style="flex:1" onclick="startOrContinueMission(\'' + m.id + '\', false)">▶ Pokračovat</button>'
+                + '<button class="btn btn-warn" onclick="restartMissionFromStart(\'' + m.id + '\')">↺ Začít od začátku</button>';
+      } else if (st.completions > 0) {
+        actions = '<button class="btn btn-primary" style="flex:1" onclick="restartMissionFromStart(\'' + m.id + '\')">↺ Začít od začátku</button>';
+      } else {
+        actions = '<button class="btn btn-primary" style="flex:1" onclick="startOrContinueMission(\'' + m.id + '\', true)">🎮 Spustit misi</button>';
+      }
+
+      return '<div class="mission-card ' + (st.completions > 0 ? 'completed' : hasProgress ? 'inprogress' : '') + '">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem">' + statusBadge + '<span class="badge badge-cisco">' + esc(m.tag) + '</span></div>'
+        + '<h3>' + esc(m.title) + '</h3>'
+        + '<p>' + esc(m.subtitle) + '</p>'
+        + '<div class="mission-meta"><span>' + m.steps.length + ' kroků</span>' + (st.completions > 0 ? '<span>• Nejlepší: ' + st.bestAcc + '%</span>' : '') + '</div>'
+        + '<div class="progress-wrap"><div class="progress-fill" style="width:' + pct + '%"></div></div>'
+        + '<div class="mission-actions">' + actions + '</div>'
+        + '</div>';
+    }).join('');
+
+    root.innerHTML = '<div class="section-head">'
+      + '<div><h2>🎮 Hra: Krok za krokem</h2><p>Vyber misi a piš skutečné příkazy. Každou misi můžeš opakovat dokola a dokola — kdykoli klikni na <strong>↺ Začít od začátku</strong>.</p></div>'
+      + '<button class="btn ' + (confirmResetAll ? 'btn-err' : '') + ' btn-sm" onclick="resetAllMissions()">' + (confirmResetAll ? 'Opravdu resetovat vše? Klikni znovu' : '🗑 Resetovat celý postup misí') + '</button>'
+      + '</div><div class="mission-grid">' + cards + '</div>';
+    return;
+  }
+
+  const m = missions.find(x => x.id === activeMissionId);
+  const run = getRun(m.id);
+  const st = getStats(m.id);
+
+  if (phase === 'complete') {
+    const acc = Math.round((run.firstTry / m.steps.length) * 100);
+    const nextIdx = (missions.findIndex(x => x.id === m.id) + 1) % missions.length;
+    const nextMission = missions[nextIdx];
+    const rows = m.steps.map((s, i) => {
+      const retries = run.stepRetries[i] || 0;
+      const skipped = run.stepStatus[i] === 'skipped';
+      const badge = skipped
+        ? '<span class="badge badge-warn">Přeskočeno</span>'
+        : retries === 0
+          ? '<span class="badge badge-ok">Napoprvé</span>'
+          : '<span class="badge badge-cisco">Opraveno na ' + (retries + 1) + '. pokus</span>';
+      return '<div class="breakdown-row"><span><strong>' + (i + 1) + '.</strong> ' + esc(s.title) + '</span>' + badge + '</div>';
+    }).join('');
+
+    root.innerHTML = '<div class="complete-card">'
+      + '<div style="font-size:3rem;margin-bottom:0.35rem">🏆</div>'
+      + '<h2 style="color:#fff;font-size:1.7rem;margin-bottom:0.3rem">Mise dokončena!</h2>'
+      + '<p style="color:var(--muted);margin-bottom:0.5rem">' + esc(m.title) + '</p>'
+      + '<span class="badge badge-ok" style="font-size:0.8rem;margin-bottom:1.25rem">Dokončeno: ' + st.completions + '× • Nejlepší úspěšnost: ' + st.bestAcc + '%</span>'
+      + '<div class="grid-4" style="max-width:740px;margin:0 auto">'
+      + '<div class="card"><div style="font-size:1.45rem;font-weight:800;color:var(--ok);font-family:var(--font-mono)">' + acc + '%</div><div style="font-size:0.74rem;color:var(--muted)">Přesnost napoprvé</div></div>'
+      + '<div class="card"><div style="font-size:1.45rem;font-weight:800;color:#fff;font-family:var(--font-mono)">' + run.firstTry + '/' + m.steps.length + '</div><div style="font-size:0.74rem;color:var(--muted)">Správně napoprvé</div></div>'
+      + '<div class="card"><div style="font-size:1.45rem;font-weight:800;color:var(--warn);font-family:var(--font-mono)">' + run.totalRetries + '</div><div style="font-size:0.74rem;color:var(--muted)">Počet oprav</div></div>'
+      + '<div class="card"><div style="font-size:1.45rem;font-weight:800;color:var(--cisco);font-family:var(--font-mono)">' + run.hintsUsed + '</div><div style="font-size:0.74rem;color:var(--muted)">Použité nápovědy</div></div>'
+      + '</div>'
+      + '<div class="breakdown-list">' + rows + '</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:0.65rem;justify-content:center">'
+      + '<button class="btn btn-primary btn-lg" onclick="restartMissionFromStart(\'' + m.id + '\')">↺ Začít od začátku</button>'
+      + '<button class="btn btn-ok btn-lg" onclick="startOrContinueMission(\'' + nextMission.id + '\', false)">Další mise →</button>'
+      + '<button class="btn btn-lg" onclick="backToPicker()">Zpět na výběr misí</button>'
+      + '</div></div>';
+    return;
+  }
+
+  const s = m.steps[run.stepIdx];
+  const pCol = s.os === 'cisco' ? 'var(--cisco)' : s.os === 'linux' ? 'var(--linux)' : 'var(--win)';
+  const osName = s.os === 'cisco' ? 'CISCO IOS' : s.os === 'linux' ? 'LINUX' : 'WINDOWS';
+  const pct = Math.round((run.stepIdx / m.steps.length) * 100);
+
+  const stepper = m.steps.map((_, i) => {
+    const c = i === run.stepIdx ? 'current' : run.stepStatus[i] ? 'done' : '';
+    return '<button class="step-pill ' + c + '" onclick="jumpToStep(' + i + ')" title="Krok ' + (i + 1) + '">' + (i + 1) + '</button>';
+  }).join('');
+
+  const chips = (s.params || []).map(p => '<span class="param-chip"><span>' + esc(p[0]) + ':</span><strong>' + esc(p[1]) + '</strong></span>').join('');
+
+  let fbHtml = '';
+  if (showHint && !hardcoreMode && phase === 'playing') {
+    fbHtml = '<div class="fb-panel fb-hint"><strong>💡 Nápověda:</strong> ' + esc(s.hint) + '</div>';
+  } else if (phase === 'wrong' && lastValRes) {
+    const userLines = lastValRes.lineResults.length
+      ? lastValRes.lineResults.map(r => '<div class="cmp-line"><span style="color:' + (r.ok ? 'var(--ok)' : 'var(--err)') + ';font-weight:800">' + (r.ok ? '✓' : '✗') + '</span><span>' + esc(r.raw) + (r.note ? '<span class="cmp-note">' + esc(r.note) + '</span>' : '') + '</span></div>').join('')
+      : '<div style="color:var(--muted);font-size:0.8rem">(prázdné zadání)</div>';
+    const solLines = s.sol.map(x => '<div class="cmp-line"><span style="color:var(--ok)">→</span><strong>' + esc(x) + '</strong></div>').join('');
+    fbHtml = '<div class="fb-panel fb-wrong">'
+      + '<div style="font-size:1.02rem;font-weight:800;color:#fecaca;margin-bottom:0.25rem">Je to špatně — podívej se, jak to má být:</div>'
+      + '<div style="font-size:0.84rem;color:#fde68a">' + esc(s.explain) + '</div>'
+      + '<div class="compare-grid"><div class="compare-box"><h4>Tvoje zadání</h4>' + userLines + '</div><div class="compare-box" style="border-color:rgba(34,197,94,0.4)"><h4>Správné řešení</h4>' + solLines + '</div></div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:0.55rem;align-items:center">'
+      + '<button class="btn btn-err btn-lg" onclick="retryStep(true)">↺ Zkusit znovu</button>'
+      + '<button class="btn" onclick="retryStep(false)">Zkusit se zachováním textu</button>'
+      + '<button class="btn btn-sm" onclick="advanceStep(true)" style="margin-left:auto">Ukázat a pokračovat →</button>'
+      + '</div></div>';
+  } else if (phase === 'correct') {
+    const isLast = run.stepIdx === m.steps.length - 1;
+    fbHtml = '<div class="fb-panel fb-correct">'
+      + '<div style="font-size:1.05rem;font-weight:800;color:#bbf7d0">Super! Přesně tak, pojďme na další krok.</div>'
+      + '<div class="sim-output">' + esc(s.out) + '</div>'
+      + '<button class="btn btn-ok btn-lg" id="btn-next-step" onclick="advanceStep(false)">' + (isLast ? 'Dokončit misi →' : 'Další krok →') + '</button>'
+      + '</div>';
+  }
+
+  root.innerHTML = '<div class="game-topbar">'
+    + '<div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center">'
+    + '<button class="btn btn-sm" onclick="backToPicker()">← Výběr misí</button>'
+    + '<button class="btn btn-warn btn-sm" onclick="restartMissionFromStart(\'' + m.id + '\')">↺ Začít od začátku</button>'
+    + '<strong style="color:#fff;font-size:0.9rem">' + esc(m.title) + '</strong>'
+    + '</div>'
+    + '<div class="game-stats">'
+    + '<span class="stat-pill">Krok <strong>' + (run.stepIdx + 1) + ' / ' + m.steps.length + '</strong></span>'
+    + '<span class="stat-pill">🔥 Série: <strong style="color:var(--cisco)">' + run.streak + '</strong></span>'
+    + '<span class="stat-pill">Napoprvé: <strong style="color:var(--ok)">' + run.firstTry + '</strong></span>'
+    + '<span class="stat-pill">Pokusy: <strong style="color:var(--warn)">' + ((run.stepRetries[run.stepIdx] || 0) + 1) + '</strong></span>'
+    + '<label class="toggle-label"><input type="checkbox" ' + (hardcoreMode ? 'checked' : '') + ' onchange="hardcoreMode=this.checked;showHint=false;renderGame()"> Bez nápovědy</label>'
+    + '</div></div>'
+    + '<div class="progress-wrap" style="margin-bottom:0.85rem"><div class="progress-fill" style="width:' + pct + '%"></div></div>'
+    + '<div class="topo-box">' + buildTopoSvg(m.topo, s.dev, s.os) + '</div>'
+    + '<div class="stepper">' + stepper + '</div>'
+    + '<div class="card">'
+    + '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.6rem">'
+    + '<div style="display:flex;gap:0.45rem;align-items:center;flex-wrap:wrap">'
+    + '<span class="badge badge-' + s.os + '">' + esc(s.dev) + ' • ' + osName + '</span>'
+    + '<code style="color:' + pCol + ';font-weight:700">' + esc(s.prompt) + '</code>'
+    + '</div></div>'
+    + '<h3 style="font-size:1.15rem;color:#fff;margin-bottom:0.35rem">Krok ' + (run.stepIdx + 1) + ': ' + esc(s.title) + '</h3>'
+    + '<p style="font-size:0.9rem;color:#cbd5e1">' + esc(s.desc) + '</p>'
+    + '<div class="chips-row">' + chips + '</div>'
+    + (phase === 'playing' ? (
+      '<div class="terminal-wrap"><div class="terminal-head"><span style="color:' + pCol + ';font-weight:700">' + esc(s.prompt) + '</span><span style="color:var(--muted)">1 příkaz na řádek • Ctrl+Enter = ověřit</span></div>'
+      + '<textarea id="game-inp" class="terminal-textarea" spellcheck="false" autocomplete="off" placeholder="Napiš příkazy (každý na nový řádek)..." onkeydown="if(event.ctrlKey && event.key===\'Enter\'){submitCurrentStep();}">' + esc(draftInput) + '</textarea></div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-top:0.8rem">'
+      + '<button class="btn btn-primary btn-lg" onclick="submitCurrentStep()">Ověřit příkaz</button>'
+      + '<button class="btn" ' + (hardcoreMode ? 'disabled title="V režimu Bez nápovědy je vypnuta"' : '') + ' onclick="triggerHint()">💡 Nápověda</button>'
+      + '<button class="btn" onclick="draftInput=\'\';document.getElementById(\'game-inp\').value=\'\';document.getElementById(\'game-inp\').focus();">↺ Vyčistit</button>'
+      + '</div>'
+    ) : '')
+    + fbHtml
+    + '</div>';
+
+  if (phase === 'playing') setTimeout(() => { const el = document.getElementById('game-inp'); if (el) el.focus(); }, 30);
+  if (phase === 'correct') setTimeout(() => { const b = document.getElementById('btn-next-step'); if (b) b.focus(); }, 30);
+}
+
+function triggerHint() {
+  if (hardcoreMode) return;
+  const run = getRun(activeMissionId);
+  if (!showHint) { run.hintsUsed = (run.hintsUsed || 0) + 1; saveGameDb(); }
+  showHint = true;
+  draftInput = document.getElementById('game-inp')?.value || draftInput;
+  renderGame();
+}
+
+function submitCurrentStep() {
+  const m = missions.find(x => x.id === activeMissionId);
+  const run = getRun(m.id);
+  const s = m.steps[run.stepIdx];
+  draftInput = document.getElementById('game-inp')?.value || '';
+  const res = validateStep(s, draftInput);
+  lastValRes = res;
+  showHint = false;
+  if (res.ok) {
+    if ((run.stepRetries[run.stepIdx] || 0) === 0) run.firstTry++;
+    run.streak++;
+    run.stepStatus[run.stepIdx] = 'ok';
+    saveGameDb();
+    phase = 'correct';
+  } else {
+    run.stepRetries[run.stepIdx] = (run.stepRetries[run.stepIdx] || 0) + 1;
+    run.totalRetries++;
+    run.streak = 0;
+    saveGameDb();
+    phase = 'wrong';
+  }
+  renderGame();
+}
+
+function retryStep(clearText) {
+  if (clearText) draftInput = '';
+  phase = 'playing';
+  lastValRes = null;
+  showHint = false;
+  renderGame();
+}
+
+function advanceStep(skipped) {
+  const m = missions.find(x => x.id === activeMissionId);
+  const run = getRun(m.id);
+  if (skipped) {
+    run.stepStatus[run.stepIdx] = 'skipped';
+    run.streak = 0;
+  }
+  if (run.stepIdx < m.steps.length - 1) {
+    run.stepIdx++;
+    draftInput = '';
+    lastValRes = null;
+    showHint = false;
+    phase = 'playing';
+    saveGameDb();
+  } else {
+    const st = getStats(m.id);
+    const acc = Math.round((run.firstTry / m.steps.length) * 100);
+    st.completions++;
+    st.bestAcc = Math.max(st.bestAcc, acc);
+    saveGameDb();
+    phase = 'complete';
+  }
+  renderGame();
+}
+
+function jumpToStep(idx) {
+  const run = getRun(activeMissionId);
+  run.stepIdx = idx;
+  saveGameDb();
+  draftInput = '';
+  lastValRes = null;
+  showHint = false;
+  phase = 'playing';
+  renderGame();
+}
+
+// ==================== TAB 2: SCENARIOS ====================
+let activeScId = 'm1';
+let scChecks = storeGet('q48_sc_checks_v4', {});
+
+function renderScenarios() {
+  const list = missions.slice(0, 3);
+  document.getElementById('sc-switcher').innerHTML = list.map(m =>
+    '<button class="btn ' + (m.id === activeScId ? 'btn-primary' : '') + '" onclick="activeScId=\'' + m.id + '\';renderScenarios()">' + esc(m.tag) + ': ' + esc(m.subtitle.split('•')[0].trim()) + '</button>'
+  ).join('');
+
+  const m = list.find(x => x.id === activeScId);
+  const doneCount = m.steps.filter((_, i) => scChecks[m.id + '_' + i]).length;
+  const pct = Math.round((doneCount / m.steps.length) * 100);
+
+  const stepsHtml = m.steps.map((s, i) => {
+    const key = m.id + '_' + i;
+    const done = !!scChecks[key];
+    const cmdText = s.sol.join('\n');
+    return '<div class="sc-step ' + (done ? 'done' : '') + '">'
+      + '<div style="display:flex;gap:0.6rem;align-items:flex-start">'
+      + '<input type="checkbox" style="width:18px;height:18px;margin-top:3px;accent-color:var(--ok);cursor:pointer" ' + (done ? 'checked' : '') + ' onchange="toggleScCheck(\'' + key + '\')">'
+      + '<div style="flex:1"><div class="sc-title" style="font-weight:700;color:#fff">' + (i + 1) + '. ' + esc(s.title) + '</div><div style="font-size:0.82rem;color:var(--muted)">' + esc(s.desc) + '</div></div>'
+      + '</div>'
+      + '<div class="cmd-block"><div class="cmd-block-head"><div><span class="badge badge-' + s.os + '">' + s.os.toUpperCase() + '</span> <code style="margin-left:0.3rem">' + esc(s.prompt) + '</code></div>'
+      + '<button class="btn btn-sm" onclick="copyText(decodeURIComponent(\'' + encodeURIComponent(cmdText) + '\'), this)">Kopírovat</button></div>'
+      + '<div class="cmd-lines">' + s.sol.map(line => '<div><span class="prompt-txt">' + esc(s.prompt) + '</span>' + esc(line) + '</div>').join('') + '</div></div></div>';
+  }).join('');
+
+  document.getElementById('sc-root').innerHTML = '<div class="topo-box">' + buildTopoSvg(m.topo, null, 'cisco') + '</div>'
+    + '<div class="warn-box"><strong>Pozor na chytáky:</strong> Nezapomeň na <code>no shutdown</code> na routeru, <code>ipv6 unicast-routing</code> pro IPv6, <code>ipv6 nd managed-config-flag</code> u stavového DHCPv6, <code>clock set</code> patří do <code>R1#</code> a IPv6 podsíť piš do 4. kvartetu (<code>:a::/64</code>, ne <code>::a</code>).</div>'
+    + '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.9rem">'
+    + '<div style="flex:1;min-width:200px"><div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.25rem">Checklist: ' + doneCount + ' / ' + m.steps.length + ' (' + pct + '%)</div><div class="progress-wrap"><div class="progress-fill" style="width:' + pct + '%"></div></div></div>'
+    + '<div style="display:flex;gap:0.5rem;flex-wrap:wrap">'
+    + '<button class="btn btn-sm" onclick="resetScChecklist(\'' + m.id + '\')">↺ Resetovat checklist</button>'
+    + '<button class="btn btn-primary" onclick="restartMissionFromStart(\'' + m.id + '\');switchTab(\'game\')">Procvičit v Hře →</button>'
+    + '</div></div>'
+    + stepsHtml;
+}
+
+function toggleScCheck(key) { scChecks[key] = !scChecks[key]; storeSet('q48_sc_checks_v4', scChecks); renderScenarios(); }
+function resetScChecklist(id) {
+  Object.keys(scChecks).forEach(k => { if (k.startsWith(id + '_')) delete scChecks[k]; });
+  storeSet('q48_sc_checks_v4', scChecks);
+  renderScenarios();
+  toast('Checklist resetován.');
+}
+
+// ==================== TAB 3: LABS GUIDE ====================
+const labData = [
+  { t:'c01: Packet Tracer & základy IOS', items:[
+    { os:'cisco', h:'Základní příkazy a konfigurace', c:'enable\nconfigure terminal\nhostname S1\nshow version\nshow running-config\nexit' }
+  ]},
+  { t:'c03: Laboratoř Q1-48, AlmaLinux, Windows & konzole', items:[
+    { os:'linux', h:'NetworkManager & ip', c:'nmtui\nnmcli connection show\nip addr add 192.168.1.10/24 dev enp0s3\nip addr show\nip link show' },
+    { os:'win', h:'Síťová nastavení & CMD', c:'ncpa.cpl\nipconfig /all\ngetmac' },
+    { os:'cisco', h:'Konzole & čas (R1#)', c:'clock set 12:00:00 13 May 2025\nshow interfaces status' }
+  ]},
+  { t:'c04: Fyzická vrstva L1', items:[
+    { os:'cisco', h:'Auto-MDIX, rychlost, PoE & SFP', c:'no mdix auto\nspeed 10\npower inline auto\nshow power inline\nservice unsupported-transceiver' },
+    { os:'linux', h:'Propustnost iPerf3 & ethtool', c:'systemctl stop iptables\niperf3 -s\niperf3 -c <IP>\nethtool enp0s3' }
+  ]},
+  { t:'c05: Ethernet L2 & STP', items:[
+    { os:'cisco', h:'CAM tabulka & Spanning Tree', c:'show mac address-table dynamic\nclear mac address-table dynamic\nshow spanning-tree' }
+  ]},
+  { t:'c06: Síťová vrstva L3, ARP & Neighbor Discovery', items:[
+    { os:'win', h:'ARP & IPv6 ND (Windows)', c:'arp -a\narp -d\nnetsh interface ipv6 show neighbors\nnetsh interface ipv6 delete neighbors' },
+    { os:'linux', h:'ARP & IPv6 ND (Linux)', c:'arp\nip neighbor flush all\nip -6 neighbor show\nip -6 neighbor flush all' },
+    { os:'cisco', h:'Routovací tabulky & ARP/ND', c:'show ip route\nshow ipv6 route\nshow arp\nclear arp-cache\nshow ipv6 neighbors' },
+    { os:'ws', h:'Wireshark filtry RS/RA & NS/NA', c:'icmpv6.type == 133 || icmpv6.type == 134\nicmpv6.type == 135 || icmpv6.type == 136' }
+  ]},
+  { t:'c07: Statické směrování & ICMP', items:[
+    { os:'cisco', h:'Statické & výchozí routy', c:'ip route <sit> <maska> <brana>\nip route 0.0.0.0 0.0.0.0 <brana>\nipv6 route <prefix> <brana>\nipv6 route ::/0 <brana>' },
+    { os:'linux', h:'Traceroute (Linux)', c:'traceroute <IP>' },
+    { os:'win', h:'Tracert (Windows)', c:'tracert <IP>' }
+  ]},
+  { t:'c08: Transportní vrstva L4', items:[
+    { os:'linux', h:'TCP/UDP sokety (Linux)', c:'ss -tanp\nss -uanp\nnetstat -tanp\nnetstat -uanp' },
+    { os:'win', h:'TCP/UDP sokety (Windows)', c:'netstat -an -p tcp\nnetstat -an -p udp' }
+  ]},
+  { t:'c09: DHCPv4, DHCPv6 & BIND DNS', items:[
+    { os:'cisco', h:'DHCPv4 / DHCPv6 pooly', c:'ip dhcp excluded-address 172.16.1.1 172.16.1.10\nip dhcp pool LAN\nnetwork 172.16.1.0 255.255.255.0\ndefault-router 172.16.1.1\nshow ip dhcp binding' },
+    { os:'linux', h:'BIND9 konfigurace & kontrola', c:'named-checkconf /etc/named.conf\nnamed-checkzone mendelu.lab /var/named/db.primy\nnamed-checkzone 1.16.172.in-addr.arpa /var/named/db.reverzni\nsystemctl restart named\ndig mendelu.lab NS\nhost <domena>' },
+    { os:'linux', h:'DHCP klient (Linux)', c:'dhclient -r\ndhclient -6 -r\ndhclient -v enp0s3' },
+    { os:'win', h:'DHCP & DNS (Windows)', c:'ipconfig /release\nipconfig /renew\nipconfig /release6\nipconfig /renew6\nnslookup <domena> <DNS_IP>' }
+  ]},
+  { t:'c10: Aplikační vrstva L7', items:[
+    { os:'linux', h:'HTTP (Apache), FTP & SSH', c:'systemctl start httpd\ncurl <IP>\nsystemctl start vsftpd\nssh <user>@<IP>' },
+    { os:'ws', h:'Wireshark filtr RDP', c:'tcp.port == 3389' }
+  ]}
+];
+let labFilter = 'all';
+function setLabFilter(os) {
+  labFilter = os;
+  document.querySelectorAll('#lab-filters .pill').forEach(p => p.classList.toggle('active', p.dataset.os === os));
+  renderLabs();
+}
+function renderLabs() {
+  const q = (document.getElementById('lab-search').value || '').toLowerCase().trim();
+  const html = labData.map(sec => {
+    const items = sec.items.filter(it => (labFilter === 'all' || it.os === labFilter) && (!q || (sec.t + ' ' + it.h + ' ' + it.c).toLowerCase().includes(q)));
+    if (!items.length) return '';
+    return '<div class="card"><h3 style="color:#fff;margin-bottom:0.7rem">' + esc(sec.t) + '</h3>' + items.map(it =>
+      '<div style="margin-bottom:0.65rem"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem">'
+      + '<span style="font-size:0.82rem;font-weight:600"><span class="badge badge-' + it.os + '" style="margin-right:0.35rem">' + it.os.toUpperCase() + '</span>' + esc(it.h) + '</span>'
+      + '<button class="btn btn-sm" onclick="copyText(decodeURIComponent(\'' + encodeURIComponent(it.c) + '\'), this)">Kopírovat</button></div>'
+      + '<pre style="font-family:var(--font-mono);font-size:0.78rem;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:0.5rem 0.7rem;overflow-x:auto;white-space:pre-wrap">' + esc(it.c) + '</pre></div>'
+    ).join('') + '</div>';
+  }).join('');
+  document.getElementById('labs-root').innerHTML = html || '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted)">Nic nenalezeno.</div>';
+}
+
+// ==================== TAB 4: QUIZ ====================
+const baseQuiz = [
+  { os:'cisco', q:'V jakém módu Cisco IOS se zadává "clock set"?', o:['R1# (privilegovaný mód)','R1(config)#','R1>','R1(config-if)#'], a:0, e:'clock set funguje pouze v privilegovaném módu R1#.' },
+  { os:'cisco', q:'Jak nastavíš šifrované heslo privilegovaného módu na "class"?', o:['enable secret class','enable password class','line console 0','secret class'], a:0, e:'enable secret ukládá heslo šifrovaně.' },
+  { os:'cisco', q:'Jak nastavíš automatické odhlášení konzole po 20 minutách?', o:['exec-timeout 20 0','timeout 20','logout 1200','auto-exit 20'], a:0, e:'Formát je exec-timeout <minuty> <sekundy>.' },
+  { os:'cisco', q:'Který příkaz aktivuje kontrolu hesla na line console 0?', o:['login','enable','no shutdown','auth'], a:0, e:'Bez login se heslo při připojení nekontroluje.' },
+  { os:'cisco', q:'Jak zakážeš DNS překlad při překlepu v Cisco IOS?', o:['no ip domain-lookup','no dns','no lookup','ip domain off'], a:0, e:'Zabraňuje zasekávání konzole při překlepu.' },
+  { os:'cisco', q:'Jak zapneš IPv6 směrování na routeru?', o:['ipv6 unicast-routing','ipv6 enable','ip routing v6','ipv6 route on'], a:0, e:'Nutné pro směrování i odesílání RA zpráv.' },
+  { os:'cisco', q:'Jaký ND příznak vynutí stavové DHCPv6 na rozhraní?', o:['ipv6 nd managed-config-flag','ipv6 nd other-config-flag','ipv6 dhcp pool','no shutdown'], a:0, e:'M-flag (managed) odkazuje klienty na DHCPv6 server pro adresu i DNS.' },
+  { os:'cisco', q:'Jak vygeneruješ RSA klíč pro SSH na routeru?', o:['crypto key generate rsa','ssh rsa create','ip ssh key','rsa init'], a:0, e:'Předtím musí být nastaveno hostname a ip domain-name.' },
+  { os:'cisco', q:'Jak zobrazíš aktivní DHCPv4 zápůjčky na R1?', o:['show ip dhcp binding','show ip dhcp pool','show arp','show ip route'], a:0, e:'Zobrazuje přidělené IPv4 adresy klientům.' },
+  { os:'cisco', q:'Jak nastavíš výchozí IPv4 statickou routu přes 10.0.0.1?', o:['ip route 0.0.0.0 0.0.0.0 10.0.0.1','ip route default 10.0.0.1','default-router 10.0.0.1','ipv6 route ::/0 10.0.0.1'], a:0, e:'Výchozí IPv4 routa je 0.0.0.0 0.0.0.0.' },
+  { os:'cisco', q:'Jak nastavíš výchozí IPv6 statickou routu přes 2a01:1:1:1::1?', o:['ipv6 route ::/0 2a01:1:1:1::1','ip route ::/0 2a01:1:1:1::1','ipv6 default 2a01:1:1:1::1','ip route 0.0.0.0 2a01:1:1:1::1'], a:0, e:'Výchozí IPv6 routa je ::/0.' },
+  { os:'cisco', q:'Který příkaz vymaže dynamickou CAM tabulku?', o:['clear mac address-table dynamic','clear arp-cache','reset cam','no mac'], a:0, e:'Výpis je show mac address-table dynamic.' },
+  { os:'cisco', q:'Jak vypneš Auto-MDIX na portu?', o:['no mdix auto','mdix off','no auto-mdix','shutdown'], a:0, e:'Zadává se v (config-if)#.' },
+  { os:'cisco', q:'Jak povolíš neoriginální SFP modul?', o:['service unsupported-transceiver','mdix auto','media-type sfp','power inline auto'], a:0, e:'Používá se na Cisco switchích.' },
+  { os:'cisco', q:'Jak zobrazíš stav Spanning Tree?', o:['show spanning-tree','show stp','show vlan','show power inline'], a:0, e:'Zobrazuje role Desg/Root/Altn a stavy FWD/BLK.' },
+  { os:'linux', q:'Jak na Linuxu přidáš výchozí IPv4 bránu?', o:['ip route add default via 192.168.56.193','ip addr add gw 192.168.56.193','route print','default-router 192.168.56.193'], a:0, e:'Pozor na překlep defualt v PDF c07.' },
+  { os:'linux', q:'Jak zkontroluješ syntaxi /etc/named.conf?', o:['named-checkconf /etc/named.conf','named-checkzone /etc/named.conf','systemctl test named','dig named.conf'], a:0, e:'named-checkzone je pro zónové soubory.' },
+  { os:'linux', q:'Jak zkontroluješ zónu mendelu.lab?', o:['named-checkzone mendelu.lab /var/named/db.primy','named-checkconf mendelu.lab','nslookup db.primy','host db.primy'], a:0, e:'První argument je název zóny, druhý soubor.' },
+  { os:'linux', q:'Jak vypneš firewall na AlmaLinuxu v Q1-48?', o:['systemctl stop iptables','ufw disable','firewall-cmd off','stop fw'], a:0, e:'Lab Q1-48 používá iptables.' },
+  { os:'linux', q:'Jak vypíšeš UDP sokety včetně procesů na Linuxu?', o:['ss -uanp','ss -tanp','ip link show','arp'], a:0, e:'-u = UDP, -t = TCP.' },
+  { os:'linux', q:'Jak spustíš webový server Apache na AlmaLinux 9.4?', o:['systemctl start httpd','systemctl start apache2','systemctl start vsftpd','systemctl start named'], a:0, e:'Na RHEL/AlmaLinux se služba jmenuje httpd.' },
+  { os:'linux', q:'Jak smažeš IPv6 Neighbor tabulku na Linuxu?', o:['ip -6 neighbor flush all','arp -d','clear arp-cache','ip addr flush'], a:0, e:'Bez -6 by se mazala jen IPv4 ARP cache.' },
+  { os:'win', q:'Jak obnovíš IPv6 zápůjčku na Windows?', o:['ipconfig /renew6','ipconfig /renew','dhclient -6 -v','netsh renew6'], a:0, e:'Předtím lze dát ipconfig /release6.' },
+  { os:'win', q:'Jak trasuješ cestu na Windows?', o:['tracert 1.1.1.1','traceroute 1.1.1.1','ping -r 1.1.1.1','route 1.1.1.1'], a:0, e:'Na Linuxu se příkaz jmenuje traceroute.' },
+  { os:'ws', q:'Porty pro DHCPv4 Discover (klient → server)?', o:['UDP 68 → 67','UDP 67 → 68','UDP 546 → 547','TCP 53 → 53'], a:0, e:'Klient používá 68, server 67.' },
+  { os:'ws', q:'Jaký port používá RDP?', o:['TCP 3389','TCP 22','TCP 80','UDP 53'], a:0, e:'Wireshark filtr: tcp.port == 3389.' }
+];
+let quizDeck = [], qIdx = 0, qScore = 0, qAnswered = false;
+function initQuiz() {
+  quizDeck = baseQuiz.slice().sort(() => Math.random() - 0.5);
+  qIdx = 0; qScore = 0; qAnswered = false;
+  renderQuiz();
+}
+function renderQuiz() {
+  const best = storeGet('q48_quiz_best_v4', 0);
+  document.getElementById('quiz-best').textContent = 'Rekord: ' + best + ' / ' + baseQuiz.length;
+  const root = document.getElementById('quiz-root');
+  if (qIdx >= quizDeck.length) {
+    const nb = Math.max(best, qScore);
+    storeSet('q48_quiz_best_v4', nb);
+    document.getElementById('quiz-best').textContent = 'Rekord: ' + nb + ' / ' + baseQuiz.length;
+    root.innerHTML = '<div class="quiz-box" style="text-align:center"><h2 style="color:var(--ok);font-size:2.4rem;font-family:var(--font-mono)">' + Math.round(qScore / quizDeck.length * 100) + '%</h2><p style="margin:0.5rem 0 1.2rem">Správně: <strong>' + qScore + ' / ' + quizDeck.length + '</strong></p><button class="btn btn-primary btn-lg" onclick="initQuiz()">↺ Zkusit test znovu</button></div>';
+    return;
+  }
+  qAnswered = false;
+  const q = quizDeck[qIdx];
+  const opts = q.o.map((t, i) => ({ t, ok: i === q.a })).sort(() => Math.random() - 0.5);
+  const pct = Math.round((qIdx / quizDeck.length) * 100);
+  root.innerHTML = '<div class="quiz-box">'
+    + '<div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.79rem;color:var(--muted);margin-bottom:0.5rem"><span>Otázka ' + (qIdx + 1) + ' / ' + quizDeck.length + '</span><span style="color:var(--ok)">Skóre: ' + qScore + '</span></div>'
+    + '<div class="progress-wrap" style="margin-bottom:1rem"><div class="progress-fill" style="width:' + pct + '%"></div></div>'
+    + '<span class="badge badge-' + q.os + '" style="margin-bottom:0.55rem">' + q.os.toUpperCase() + '</span>'
+    + '<h3 style="font-size:1.1rem;color:#fff;margin-bottom:0.95rem">' + esc(q.q) + '</h3>'
+    + '<div id="q-opts">' + opts.map(x => '<button class="mcq-opt" data-ok="' + x.ok + '" onclick="answerQuiz(this)">' + esc(x.t) + '</button>').join('') + '</div>'
+    + '<div id="q-fb"></div>'
+    + '<button class="btn btn-primary" id="q-next" style="display:none;margin-top:0.85rem" onclick="qIdx++;renderQuiz()">Další otázka →</button></div>';
+}
+function answerQuiz(btn) {
+  if (qAnswered) return; qAnswered = true;
+  const ok = btn.dataset.ok === 'true';
+  if (ok) qScore++;
+  document.querySelectorAll('#q-opts .mcq-opt').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.ok === 'true') b.classList.add('correct');
+    else if (b === btn && !ok) b.classList.add('wrong');
+  });
+  document.getElementById('q-fb').innerHTML = '<div class="fb-panel ' + (ok ? 'fb-correct' : 'fb-wrong') + '"><strong>' + (ok ? 'Správně!' : 'Špatně.') + '</strong> ' + esc(quizDeck[qIdx].e) + '</div>';
+  document.getElementById('q-next').style.display = 'inline-flex';
+}
+
+// ==================== INIT ====================
+renderGame();
+renderScenarios();
+renderLabs();
+initQuiz();
+</script>
+</body>
+</html>
